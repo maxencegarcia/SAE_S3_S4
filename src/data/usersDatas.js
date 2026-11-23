@@ -23,8 +23,8 @@ export const pendingrequest  = ref([
     {login: 'presta2', password: 'mdp', id: '3', role: 'presta'}
 ]);
 export const pendingprestation = ref( charger('pendingprestation',[
-    {idevent: 101, nomprestataire: 'test', email: 'test@gmail.com', nom: 'philippe', type: 'test', date: '2026-12-12', creneau: '14:00-15:00', idEmplacement: 2, description: 'Un test'},
-    {idevent: 102, nomprestataire: 'test2', email: 'test2@gmail.com', nom: 'Gerrard', type: 'test', date: '2026-12-12', creneau: '14:00-15:00', idEmplacement: 2, description: 'Un deuxieme test'}
+    {idevent: 101, nomprestataire: 'test', email: 'test@gmail.com', nom: 'philippe', type: 'test', date: '2026-12-12', creneau: '14:00-15:00', idEmplacement: 2, description: 'Un test', image:'null'},
+    {idevent: 102, nomprestataire: 'test2', email: 'test2@gmail.com', nom: 'Gerrard', type: 'test', date: '2026-12-12', creneau: '14:00-15:00', idEmplacement: 2, description: 'Un deuxieme test', image:'null'},
 ]))
 //verifier ici il y avait un prbleme d'id
 // normalement j'ai verif et c'est bon mais je laisse le com au cas ou

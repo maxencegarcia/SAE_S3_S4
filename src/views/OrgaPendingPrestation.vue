@@ -1,10 +1,15 @@
 <script setup>
-import { pendingprestation } from "../data/usersDatas.js"
+//import { pendingprestation } from "../data/usersDatas.js"
+const pendingprestation = getPendingPrestations()
 import { emplacements } from "../data/dataprestations"
 import UserService from "../services/user.service.js";
-import {AcceptPrestation, ProposePrestation, removePrestapending} from "../services/Localsource.prestation.service.js";
+import {
+  AcceptPrestation,
+  getPendingPrestations,
+  ProposePrestation,
+  removePrestapending
+} from "../services/Localsource.prestation.service.js";
 import {ref} from "vue";
-
 
 
 const nom = ref('')
@@ -53,6 +58,7 @@ async function refuser(id){
           <li><strong>Date :</strong> {{ p.date }}</li>
           <li><strong>Créneau :</strong> {{ p.creneau }}</li>
           <li><strong>Emplacement :</strong> {{ nomEmplacement(p.idEmplacement) }}</li>
+          <li><strong>image :</strong><img v-if="p.image" :src="p.image" alt="Image de la prestation" class="miniature"></li>
         </ul>
       </div>
 
@@ -155,7 +161,14 @@ ul {
   cursor: pointer;
   transition: filter 0.15s, transform 0.1s;
 }
-
+.miniature {
+  display: block;
+  width: 200px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 4px;
+}
 .btn:hover { filter: brightness(1.1); }
 .btn:active { transform: scale(0.96); }
 

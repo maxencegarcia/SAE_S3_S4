@@ -51,7 +51,7 @@ export function getPendingPrestations() {
     return pendingprestation
 }
 
-export async function ProposePrestation({ nomprestataire, email, nom, type, date, creneau, idEmplacement, description }) {
+export async function ProposePrestation({ nomprestataire, email, nom, type, date, creneau, idEmplacement, description, image }) {
     //const user = exigerRole('presta')
     // if (!user) return erreur(403, 'Accès refusé')
 
@@ -66,7 +66,8 @@ export async function ProposePrestation({ nomprestataire, email, nom, type, date
         date: date,
         creneau,
         idEmplacement: Number(idEmplacement),
-        description: description
+        description: description,
+        image: image
     })
     console.log('après ajout :', pendingprestation.value.length)
 
