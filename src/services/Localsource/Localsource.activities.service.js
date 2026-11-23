@@ -2,6 +2,7 @@ import { locations } from '../../data/activities.js'
 import {activities} from "../../data/activities.js";
 import {participations} from "../../data/users.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
+import {okResponse, errorResponse} from "../../utils/response.js";
 
 let participationsList=[...participations]
 let activitiesList = [...activities]
@@ -9,14 +10,7 @@ let activitiesList = [...activities]
 let ACTIVITY_ID_INCREMENT=activitiesList.length;
 
 
-//Alias sans erreur pour éviter à avoir à recopier { error, status, datas } à chaque fois
-function okResponse(data) {
-    return { error: 0, status: 200, data }
-}
-//Alias pour une erreur pour éviter à avoir à recopier { error, status, datas } à chaque fois
-function errorResponse(status, message) {
-    return { error: 1, status, data: message }
-}
+
 
 
 
