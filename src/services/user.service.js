@@ -12,7 +12,10 @@ function checkUserFromLocalSource(login, password, email, role, redirect = "1") 
 function RemoveUserPendingRequestFromLocalSource(id){
     return Localsource.removeUserpending(id);
 }
+function RemoveUserAccountFromLocalSource(id){
+    return Localsource.removeUserAccount(id)
+}
 
 export default {
-    getUserFromLocalSource, checkUserFromLocalSource, RemoveUserPendingRequestFromLocalSource
+    getUserFromLocalSource, checkUserFromLocalSource, RemoveUserPendingRequestFromLocalSource, RemoveUserAccountFromLocalSource
 }

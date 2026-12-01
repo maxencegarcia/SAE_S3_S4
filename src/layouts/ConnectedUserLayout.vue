@@ -6,6 +6,11 @@ function deconnexion() {
   window.location.reload(); // rechargement de la page sinon pb avec la methode précédante
   router.push('/')
 }
+function gerercompte() {
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const id = user.id
+  router.push(`/account/${id}`)
+}
 </script>
 <template>
   <div class="app-shell">
@@ -19,6 +24,7 @@ function deconnexion() {
         </ul> -->
       </li>
       <li><a href="#" @click.prevent="deconnexion">Disconect</a></li>
+      <li><a href="#" @click.prevent="gerercompte">Gerrer mon compte</a></li>
 
     </ul>
 

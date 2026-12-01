@@ -14,6 +14,8 @@ import OrgaPendingPrestation from "../views/OrgaPendingPrestation.vue";
 import Requestnewprestataire from "../views/Requestnewprestataire.vue";
 import RegisterView from "../views/RegisterView.vue";
 import RoleLayout from "../layouts/RoleLayout.vue";
+import AccountUser from "../views/AccountUser.vue";
+
 
 
 const router = createRouter({
@@ -31,6 +33,13 @@ const router = createRouter({
             component: RoleLayout,
             children: [
                 { path: '', component: EventView}
+            ]
+        },
+        {
+            path: '/account/:id',
+            component: RoleLayout ,
+            children: [
+                { path: '', component: AccountUser }
             ]
         },
         {

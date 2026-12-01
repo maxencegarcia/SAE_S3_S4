@@ -12,13 +12,13 @@ function charger(cle, parDefaut) {
     }
 }
 
-export const utilisateurs = [
+export const utilisateurs = charger('utilisateurs', [
     {login: 'orga', password: 'mdp', id: '0', role: 'orga', email: 'orga@mail.com'},
     {login: 'orgaadmin', password: 'admin123', id: '2', role: 'orga', email: 'orga2@mail.com'},
     {login: 'presta', password: 'mdp', id: '1', role: 'presta', email: 'presta@mail.com'},
     {login: 'webdev', password: 'webdev123', id: '3', role: 'presta', email: 'presta2@mail.com'},
     {login: 'user', password: 'user', id: '3', role: 'user', email: 'user@mail.com'}
-]
+])
 export const pendingrequest  = ref([
     {login: 'prestapendingtest', password: 'mdp', id: '1', role: 'presta'},
     {login: 'presta2', password: 'mdp', id: '3', role: 'presta'}
@@ -51,6 +51,11 @@ export const participe = [
     {id: 3, idevent: 3, statut: 'en attente'},
 ]
 const CLE_PENDING = 'pendingprestation'
+
+
+export function sauvegarderUtilisateurs() {
+    localStorage.setItem('utilisateurs', JSON.stringify(utilisateurs))
+}
 
 watch(pendingprestation, (v) => localStorage.setItem('pendingprestation', JSON.stringify(v)), { deep: true })
 watch(prestations, (v) => localStorage.setItem('prestations', JSON.stringify(v)), { deep: true })

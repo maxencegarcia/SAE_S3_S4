@@ -1,5 +1,6 @@
 import { utilisateurs } from "../data/usersDatas.js";
 import { pendingrequest } from "../data/usersDatas.js";
+import { sauvegarderUtilisateurs } from "../data/usersDatas.js";
 import router from "../router/index.js";
 
 function getUser(login, password) {
@@ -42,6 +43,7 @@ function addUser(login, password, email, role, id, redirect) {
         pendingrequest.value.push(user);
     }else{
         utilisateurs.push(user);
+        sauvegarderUtilisateurs()
     }
     return { error: 0, status: 201, datas: user }
 }
@@ -51,7 +53,14 @@ function removeUserpending(id) {
         pendingrequest.value.splice(index, 1);
     }
 }
+function removeUserAccount(id){
+    const index = utilisateurs.findIndex(u => u.id === id);
+    if(index>-1){
+        utilisateurs.splice(index, 1);
+        sauvegarderUtilisateurs()
+    }
+}
 
 export default {
-    getUser, checkUser, addUser, removeUserpending
+    getUser, checkUser, addUser, removeUserpending, removeUserAccount
 }
