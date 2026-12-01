@@ -11,6 +11,9 @@
     <label>Définisser votre password
       <input type="password" v-model="password">
     </label>
+    <label>Définisser votre email
+      <input type="email" v-model="email">
+    </label>
 <!--    <label>-->
 <!--      <select v-model="role">-->
 <!--        <option value="user" selected>utilisateur enregistrer</option>-->
@@ -30,20 +33,22 @@ import UserService from "../services/user.service.js";
 
 const login = ref('')
 const password = ref('')
+const email = ref('')
 const role = 'user'
 const erreur = ref('')
 const router = useRouter()
 
 // pour info les nouveaux login sont supprimé quand on redemarre le serveur il faudrait regler cela pour la partie sql
-
+// c0est regler avant le sql
 
 async function enregistrer() {
-  if(login.value === "" || password.value === "") {
-    erreur.value = "les login et mot de passe sont obligatoire"
+  if(login.value === "" || password.value === "" ||
+      email.value === "") {
+    erreur.value = "les login le mot de passe et l'email sont obligatoires"
     return;
   }
 
-  const result = UserService.checkUserFromLocalSource(login.value, password.value, role.value);
+  const result = UserService.checkUserFromLocalSource(login.value, password.value, email.value, role);
   if (result.error!==0 ) { // || result.status==200
     erreur.value= result.datas ;
     return;

@@ -15,19 +15,19 @@ function getUser(login, password) {
     }
     return  error_res;
 }
-function checkUser(login, password, role, redirect) {
-    let error_res=   {error : 1 , status : 404, datas : "Login deja existant impossible de creer des doublon" };
+function checkUser(login, password, email, role, redirect) {
+    let error_res=   {error : 1 , status : 404, datas : "Login ou email deja existant impossible de creer des doublon" };
     let id = 0;
     for (let i=0; i<utilisateurs.length; i++) {
         let utilisateur = utilisateurs[i];
-        if (utilisateur.login===login) {
+        if (utilisateur.login===login || utilisateur.email===email) {
             return error_res;
         }
         id ++;
     }
     console.log(id);
     id ++;
-    addUser(login, password, role, id, redirect);
+    addUser(login, password, email, role, id, redirect);
     console.log("pas boucle");
     if (redirect === "1"){
         console.log("boucle");
@@ -36,8 +36,8 @@ function checkUser(login, password, role, redirect) {
     return  { error : 0, status : 200 ,datas : "login disponible" };
 }
 
-function addUser(login, password, role, id, redirect) {
-    const user = {login, password, id, role};
+function addUser(login, password, email, role, id, redirect) {
+    const user = {login, password, id, role, mail: email};
     if(role === "presta" && redirect === "1"){
         pendingrequest.value.push(user);
     }else{

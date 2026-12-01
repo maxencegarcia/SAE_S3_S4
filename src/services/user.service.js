@@ -5,8 +5,8 @@ function getUserFromLocalSource(login, password) {
 }
 
 
-function checkUserFromLocalSource(login, password, role, redirect = "1") {
-    return Localsource.checkUser(login, password, role, redirect);
+function checkUserFromLocalSource(login, password, email, role, redirect = "1") {
+    return Localsource.checkUser(login, password, email, role, redirect);
 }
 
 function RemoveUserPendingRequestFromLocalSource(id){
