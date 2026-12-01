@@ -3,8 +3,8 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 function deconnexion() {
   localStorage.removeItem('user')
-  window.location.reload(); // rechargement de la page sinon pb avec la methode précédante
-  router.push('/')
+  window.location.href = '/' // rechargement de la page sinon pb avec la methode précédante
+
 }
 function gerercompte() {
   const user = JSON.parse(localStorage.getItem('user') || 'null')

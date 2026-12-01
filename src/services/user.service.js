@@ -13,9 +13,12 @@ function RemoveUserPendingRequestFromLocalSource(id){
     return Localsource.removeUserpending(id);
 }
 function RemoveUserAccountFromLocalSource(id){
-    return Localsource.removeUserAccount(id)
+    return Localsource.removeUserAccount(id);
+}
+function ModifyAccountFromLocalSource(id, login , password, email){
+    return Localsource.ModifyAccount(id, login, password, email);
 }
 
 export default {
-    getUserFromLocalSource, checkUserFromLocalSource, RemoveUserPendingRequestFromLocalSource, RemoveUserAccountFromLocalSource
+    getUserFromLocalSource, checkUserFromLocalSource, RemoveUserPendingRequestFromLocalSource, RemoveUserAccountFromLocalSource, ModifyAccountFromLocalSource
 }

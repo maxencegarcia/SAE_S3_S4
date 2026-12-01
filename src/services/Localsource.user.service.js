@@ -60,7 +60,18 @@ function removeUserAccount(id){
         sauvegarderUtilisateurs()
     }
 }
+function ModifyAccount(id, login, password, email){
+    const user = utilisateurs.find(u => u.id === id);
+        if (login !== '' && login !== undefined)
+            user.login = login
+        if (password !== '' && password !== undefined)
+            user.password = password
+        if (email !== '' && email !== undefined)
+            user.email = email;
+    sauvegarderUtilisateurs()
+    return {error: 0, status: 200, datas: {id: user.id, login: user.login, role: user.role}}
+}
 
 export default {
-    getUser, checkUser, addUser, removeUserpending, removeUserAccount
+    getUser, checkUser, addUser, removeUserpending, removeUserAccount, ModifyAccount
 }
