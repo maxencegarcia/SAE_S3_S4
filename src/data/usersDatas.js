@@ -16,7 +16,8 @@ export const utilisateurs = [
     {login: 'orga', password: 'mdp', id: '0', role: 'orga'},
     {login: 'orgaadmin', password: 'admin123', id: '2', role: 'orga'},
     {login: 'presta', password: 'mdp', id: '1', role: 'presta'},
-    {login: 'webdev', password: 'webdev123', id: '3', role: 'presta'}
+    {login: 'webdev', password: 'webdev123', id: '3', role: 'presta'},
+    {login: 'user', password: 'user', id: '3', role: 'user'}
 ]
 export const pendingrequest  = ref([
     {login: 'prestapendingtest', password: 'mdp', id: '1', role: 'presta'},

@@ -13,6 +13,7 @@ import OrgaPrestationView from "../views/OrgaPrestationView.vue";
 import OrgaPendingPrestation from "../views/OrgaPendingPrestation.vue";
 import Requestnewprestataire from "../views/Requestnewprestataire.vue";
 import RegisterView from "../views/RegisterView.vue";
+import RoleLayout from "../layouts/RoleLayout.vue";
 
 
 const router = createRouter({
@@ -20,14 +21,14 @@ const router = createRouter({
     routes: [
         {
             path: '/',
-            component: Defaultlayout,
+            component: RoleLayout ,
             children: [
                 { path: '', component: HomeView}
             ]
         },
         {
             path: '/event',
-            component: Defaultlayout,
+            component: RoleLayout,
             children: [
                 { path: '', component: EventView}
             ]

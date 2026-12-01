@@ -1,7 +1,7 @@
 <template>
   <div class="login-card">
     <h2>Enregistrement</h2>
-    <p>Veuillez vous enregistrer</p>
+    <p>Veuillez vous enregistrer en tant que utilisateur </p>
 
     <p v-if="erreur" style="color: red; font-size: 13px;">{{ erreur }}</p>
 
@@ -11,13 +11,13 @@
     <label>Définisser votre password
       <input type="password" v-model="password">
     </label>
-    <label>
-      <select v-model="role">
-        <option value="user" selected>utilisateur enregistrer</option>
-        <option value="presta">prestataire</option>
-        <option value="orga">organisateur</option>
-      </select>
-    </label>
+<!--    <label>-->
+<!--      <select v-model="role">-->
+<!--        <option value="user" selected>utilisateur enregistrer</option>-->
+<!--        <option value="presta">prestataire</option>-->
+<!--        <option value="orga">organisateur</option>-->
+<!--      </select>-->
+<!--    </label>-->
     <input type="button" value="Confirmer" @click="enregistrer">
   </div>
 </template>
@@ -30,7 +30,7 @@ import UserService from "../services/user.service.js";
 
 const login = ref('')
 const password = ref('')
-const role = ref('')
+const role = 'user'
 const erreur = ref('')
 const router = useRouter()
 

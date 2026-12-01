@@ -60,9 +60,11 @@ async function seConnecter() {
   if (user.role === "presta") {
     router.push('/presta')
   }
-  else {
+  else if (user.role === "orga") {
     router.push('/orga')
   }
+  else
+    router.push('/')
 
 
   // Pour apres login api
