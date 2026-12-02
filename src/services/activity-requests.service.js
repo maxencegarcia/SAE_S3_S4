@@ -17,7 +17,7 @@ async function offerActivity(request) {
 }
 
 async function rejectActivityFromLocalSource(activityRequestId) {
-    return LocalSource.rejectActivity(activityRequestId)
+    return LocalSource.rejectActivityRequest(activityRequestId)
 }
 
 async function rejectActivity(activityRequestId) {

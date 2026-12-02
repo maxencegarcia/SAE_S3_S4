@@ -17,14 +17,14 @@ onMounted ( async function () {
   await load();
 })
 
-const nom = ref('')
+const name = ref('')
 const type = ref('')
 const date = ref('')
-const nomprestataire = ref('')
+const providerName = ref('')
 const email = ref('')
-const creneau = ref('')
+const timeSlot = ref('')
 const idEmplacement = ref('')
-const erreur = ref('')
+const error = ref('')
 const description = ref('')
 
 function locationName(id) {
@@ -62,7 +62,7 @@ function locationName(id) {
       </div>
 
       <div class="actions">
-        <router-link :to="{path : `/organisateur/demandes-prestation/details/${p.activityRequestId}`} " class="btn btn-primary">Détails</router-link>
+        <router-link :to="{path : `/organisateur/demandes-prestation/details/${p.id}`} " class="btn btn-primary">Détails</router-link>
       </div>
     </article>
   </section>

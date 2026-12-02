@@ -1,21 +1,29 @@
-import {activityRequests, rejectedActivityRequests} from "../../data/activity_requests.js";
+import {
+    activityRequests as dataActivityRequests,
+    rejectedActivityRequests as dataRejectedActivityRequests
+} from "../../data/activity-requests.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
-import LocalsourceActivitiesService from "./Localsource.activities.service.js";
-import {errorResponse, okResponse} from "../../utils/response.js";
+import LocalsourceActivityService from "./Localsource.activities.service.js";
+import { errorResponse, okResponse } from "../../utils/response.js";
 
+const activityRequests = [...dataActivityRequests];
+const rejectedActivityRequests = [...dataRejectedActivityRequests];
 
+let nextActivityRequestId = activityRequests.length + rejectedActivityRequests.length + 1;
 
-let activityRequestsList = activityRequests;
-let rejectedActivityRequestsList = rejectedActivityRequests;
-let CURRENT_ACTIVITY_REQUEST_ID = activityRequestsList.length;
-let CURRENT_REJECTED_ACTIVITY_REQUEST_ID=rejectedActivityRequestsList.length
-;
+async function checkOrga() {
+    const user = await LocalsourceUserService.requireRole('orga');
+    return user ? null : errorResponse(403, 'Accès refusé');
+}
+
+function findRequestIndex(id) {
+    return activityRequests.findIndex(r => r.id === Number(id));
+}
+
 export async function offerActivity({ providerName, email, activityName, type, date, timeSlot, locationId, description }) {
-
-    const activityRequestId = ++CURRENT_ACTIVITY_REQUEST_ID;
-
-    activityRequestsList.push({
-        activityRequestId,
+    const id = nextActivityRequestId++;
+    activityRequests.push({
+        id,
         activityName,
         providerName,
         email,
@@ -24,51 +32,67 @@ export async function offerActivity({ providerName, email, activityName, type, d
         timeSlot,
         locationId: Number(locationId),
         description
-    })
-    return okResponse({activityRequestId})
+    });
+    return okResponse({ id });
 }
 
-export async function rejectActivity(activityRequestId) {
-    const index = activityRequestsList.findIndex(u => u.activityRequestId === activityRequestId);
-    if (index > -1) {
-        const request = activityRequestsList[index];
-        activityRequestsList.splice(index, 1);
-        rejectedActivityRequestsList.push(request);
-    }
+export async function rejectActivityRequest(activityRequestId) {
+    const forbidden = await checkOrga();
+    if (forbidden)
+        return forbidden;
+
+    const index = findRequestIndex(activityRequestId);
+    if (index === -1)
+        return errorResponse(404, 'Aucune demande de prestation avec cet id');
+
+    const [request] = activityRequests.splice(index, 1);
+    rejectedActivityRequests.push(request);
+    return okResponse({ id: request.id });
 }
 
 export async function acceptActivityRequest(activityRequestId) {
-    const user = LocalsourceUserService.requireRole('orga')
-    if (!user) return errorResponse(403, 'Accès refusé')
-    const activityRequestIndex = activityRequestsList.findIndex( r => r.activityRequestId === activityRequestId);
-    if (activityRequestIndex===-1) return;
-    let activityRequest = activityRequestsList[activityRequestIndex];
-    if ( !activityRequest ) return  errorResponse(404, "id de demande d'activité invalide");
-    let args = {name : activityRequest.activityName , type : activityRequest.type, date : activityRequest.date, timeslot : activityRequest.timeSlot, locationId : activityRequest.locationId }
-    await LocalsourceActivitiesService.addActivity( args );
-    activityRequestsList.splice(activityRequestIndex, 1)
-    return okResponse("Demande acceptée")
+    const forbidden = await checkOrga();
+    if (forbidden)
+        return forbidden;
+
+    console.log(activityRequestId)
+    const index = findRequestIndex(activityRequestId);
+    if (index === -1)
+        return errorResponse(404, 'Aucune demande de prestation avec cet id');
+
+    const request = activityRequests[index];
+    await LocalsourceActivityService.addActivity({
+        name: request.activityName,
+        type: request.type,
+        description : request.description,
+        date: request.date,
+        timeSlot: request.timeSlot,
+        locationId: request.locationId
+    });
+    activityRequests.splice(index, 1);
+    return okResponse({ id: request.id });
 }
 
 export async function getActivityRequests() {
-    return okResponse([...activityRequestsList]);
+    return okResponse([...activityRequests]);
+}
+
+export async function getRejectedActivityRequests() {
+    return okResponse([...rejectedActivityRequests]);
 }
 
 export async function getActivityRequest(id) {
-    let data = activityRequestsList.find( r => r.activityRequestId === id);
-    if (data === undefined) {
-        return errorResponse(404, "Pas de demande de prestation avec cet id");
-    }
-    return okResponse(data);
+    const request = activityRequests.find(r => r.id === Number(id));
+    if (!request)
+        return errorResponse(404, 'Aucune demande de prestation avec cet id');
+    return okResponse({ ...request });
 }
 
 export default {
     offerActivity,
-    rejectActivity,
+    rejectActivityRequest,
     acceptActivityRequest,
     getActivityRequests,
+    getRejectedActivityRequests,
     getActivityRequest
-}
-
-
-
+};
