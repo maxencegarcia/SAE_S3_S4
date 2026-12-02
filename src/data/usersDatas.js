@@ -1,7 +1,7 @@
 // login
 
 
-import {ref, watch} from "vue";
+import {reactive, ref, watch} from "vue";
 
 function charger(cle, parDefaut) {
     try {
@@ -12,13 +12,13 @@ function charger(cle, parDefaut) {
     }
 }
 
-export const utilisateurs = charger('utilisateurs', [
+export const utilisateurs = reactive(charger('utilisateurs', [
     {login: 'orga', password: 'mdp', id: '0', role: 'orga', email: 'orga@mail.com'},
     {login: 'orgaadmin', password: 'admin123', id: '2', role: 'orga', email: 'orga2@mail.com'},
     {login: 'presta', password: 'mdp', id: '1', role: 'presta', email: 'presta@mail.com'},
     {login: 'webdev', password: 'webdev123', id: '3', role: 'presta', email: 'presta2@mail.com'},
     {login: 'user', password: 'user', id: '3', role: 'user', email: 'user@mail.com'}
-])
+]))
 export const pendingrequest  = ref([
     {login: 'prestapendingtest', password: 'mdp', id: '1', role: 'presta'},
     {login: 'presta2', password: 'mdp', id: '3', role: 'presta'}

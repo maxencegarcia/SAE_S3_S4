@@ -15,6 +15,7 @@ import Requestnewprestataire from "../views/Requestnewprestataire.vue";
 import RegisterView from "../views/RegisterView.vue";
 import RoleLayout from "../layouts/RoleLayout.vue";
 import AccountUser from "../views/AccountUser.vue";
+import OrgaUserView from "../views/OrgaUserView.vue";
 
 
 
@@ -61,6 +62,13 @@ const router = createRouter({
             component: Orgalayout,
             children: [
                 { path: '', component: OrgaView}
+            ]
+        },
+        {
+            path: '/orga/user',
+            component: Orgalayout,
+            children: [
+                { path: '', component: OrgaUserView}
             ]
         },
         {

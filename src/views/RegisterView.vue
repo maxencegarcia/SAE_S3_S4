@@ -8,8 +8,11 @@
     <label>Définisser votre login
       <input type="text" v-model="login">
     </label>
-    <label>Définisser votre password
+    <label>Définisser votre mot de passe
       <input type="password" v-model="password">
+    </label>
+    <label>confirmer votre mot de passe
+      <input type="password" v-model="confirmpassword">
     </label>
     <label>Définisser votre email
       <input type="email" v-model="email">
@@ -35,6 +38,7 @@ const login = ref('')
 const password = ref('')
 const email = ref('')
 const role = 'user'
+const confirmpassword = ref('')
 const erreur = ref('')
 const router = useRouter()
 
@@ -42,8 +46,11 @@ const router = useRouter()
 // c0est regler avant le sql
 
 async function enregistrer() {
-  if(login.value === "" || password.value === "" ||
-      email.value === "") {
+  if (password.value !== confirmpassword.value) {
+    erreur.value = "les 2 mot de passes doivent etre identique"
+    return;
+  }
+  if(login.value === "" || password.value === "" || email.value === "") {
     erreur.value = "les login le mot de passe et l'email sont obligatoires"
     return;
   }

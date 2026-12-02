@@ -7,6 +7,7 @@
       <li> <router-link to="/orga/prestations"> Vue des prestations </router-link> </li>
       <li> <router-link to="/orga/pendingprestations"> Demande prestations </router-link> </li>
       <li> <router-link to="/orga/demandeprestataires"> Demande prestataire </router-link> </li>
+      <li> <router-link to="/orga/user"> vues des utilsateurs enregistrés </router-link> </li>
     </ul>
 
     <main class="page-main">
