@@ -3,6 +3,7 @@ DROP TABLE IF EXISTS prestataire;
 DROP TABLE IF EXISTS organisateur;
 DROP TABLE IF EXISTS evenement;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS newsletter_inscrit;
 
 CREATE TABLE users (
     IDuser INT AUTO_INCREMENT PRIMARY KEY,
@@ -48,6 +49,12 @@ CREATE TABLE reservation (
     date_reservation DATE NOT NULL,
     FOREIGN KEY (IDuser) REFERENCES users(IDuser),
     FOREIGN KEY (idevent) REFERENCES evenement(idevent)
+);
+
+CREATE TABLE newsletter_inscrit(
+    idinscrit INT AUTO_INCREMENT PRIMARY KEY,
+    mail varchar(255) NOT NULL UNIQUE,
+    date_inscription TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 INSERT INTO users (nom, mail) VALUES

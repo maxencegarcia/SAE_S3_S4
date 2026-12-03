@@ -1,7 +1,9 @@
+import 'dotenv/config'
 import express from 'express'
 import mysql from 'mysql2/promise'
 import cors from 'cors'
 import bcrypt from 'bcrypt'
+import newsletterRoutes from './backend/routes/newsletter.routes.js'
 
 const app = express()
 
@@ -14,6 +16,8 @@ const db = await mysql.createConnection({
   password: 'motdepasse',
   database: 'webperso'
 })
+
+app.use('/api/newsletter', newsletterRoutes(db))
 
 app.post('/api/login', async (req, res) => {
   const { login, password } = req.body
