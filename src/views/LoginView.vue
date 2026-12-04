@@ -38,17 +38,7 @@ const router = useRouter()
 
 
 async function connexion() {
-  //login tempo s3
-  //
-  // const user = utilisateurs.find(p => p.login === login.value && p.password == password.value)
-  //
-  // if (!user) {
-  //   erreur.value = 'identifiant incorect'
-  //   return
-  // }
-  // localStorage.setItem('user', JSON.stringify({id: user.id, login: user.login, role: user.role}))
-  // router.push('/presta')
-    const result = UserService.getUserFromLocalSource(login.value, password.value);
+    const result = UserService.check(login.value, password.value);
     if (result.error!==0 || result.status!==200) {
       errors.value= result.data;
       return;

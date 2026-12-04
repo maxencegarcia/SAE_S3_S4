@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ActivityRequestsService from '../../services/activity-requests.service.js'
+import ActivityRequestsService from '../../services/participation-requests.service.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -13,7 +13,7 @@ const error = ref('')
 async function reject() {
   error.value = ''
   try {
-    await ActivityRequestsService.rejectActivity(requestId)
+    await ActivityRequestsService.rejectParticipationRequest(requestId)
     router.push('/organisateur/demandes-prestation')
   } catch (e) {
     error.value = 'Impossible de refuser la demande.'

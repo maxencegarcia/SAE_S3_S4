@@ -2,7 +2,7 @@
 import {useRoute, useRouter} from "vue-router";
 
 
-import ActivityRequestsService from "../../services/activity-requests.service.js";
+import ActivityRequestsService from "../../services/participation-requests.service.js";
 import {ref} from 'vue'
 import {onMounted} from "vue";
 const router = useRouter();
@@ -13,7 +13,7 @@ let activityRequest = ref();
 
 
 onMounted( async function () {
-  let response = await ActivityRequestsService.getAcitivityRequest(requestId);
+  let response = await ActivityRequestsService.getParticipationRequest(requestId);
   console.log(response)
   if (response.status===200) {
     activityRequest.value=response.data;
@@ -21,7 +21,7 @@ onMounted( async function () {
 
 
 async function callAcceptService() {
-  await ActivityRequestsService.acceptActivityRequest(requestId);
+  await ActivityRequestsService.acceptParticipationRequest(requestId);
   router.push({path : '/organisateur/demandes-prestation'})
 }
 </script>

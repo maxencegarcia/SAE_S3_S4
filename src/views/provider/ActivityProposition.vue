@@ -2,15 +2,15 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { getLocations} from "../../services/Localsource/Localsource.activities.service.js";
+import { getLocations} from "../../services/Localsource/Localsource.offering.service.js";
 
 
 const router = useRouter()
 
-import {useActivitiesStore} from "../../store/activities.store.js";
-import ActivityRequestsService from "../../services/activity-requests.service.js";
+import {useActivityStore} from "../../store/activity.store.js";
+import ActivityRequestsService from "../../services/participation-requests.service.js";
 
-const activityStore = useActivitiesStore();
+const activityStore = useActivityStore();
 
 
 const types = ['test', 'concour', 'présentation']
@@ -40,7 +40,7 @@ async function valider() {
     return
   }
 
-  const res = await ActivityRequestsService.offerActivity({
+  const res = await ActivityRequestsService.proposeActivityRequest({
     providerName: nomprestataire.value,
     email: email.value,
     activityName: nom.value,

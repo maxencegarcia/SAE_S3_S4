@@ -1,7 +1,7 @@
 <script setup>
 
-import ActivityRequestsService from "../../services/activity-requests.service.js";
-import ActivitiesService from "../../services/activities.service.js";
+import ActivityRequestsService from "../../services/participation-requests.service.js";
+import ActivitiesService from "../../services/offering.service.js";
 
 import {onMounted, ref} from "vue";
 
@@ -11,7 +11,7 @@ let activityRequests=ref([])
 
 async function load() {
   locations.value=await  ActivitiesService.getLocations().data;
-  activityRequests.value =(await ActivityRequestsService.getActivityRequests()).data;
+  activityRequests.value =(await ActivityRequestsService.getParticipationRequests()).data;
 }
 onMounted ( async function () {
   await load();

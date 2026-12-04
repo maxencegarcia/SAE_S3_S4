@@ -1,7 +1,7 @@
 import Localsource from "./Localsource/Localsource.user.service.js";
 
 function getUserFromLocalSource(login, password) {
-    return Localsource.getUser(login, password)
+    return Localsource.checkCorrectPassword(login, password)
 }
 
 

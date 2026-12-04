@@ -2,10 +2,10 @@
 
 
 import { useRoute, useRouter } from 'vue-router'
-import {useActivitiesStore} from "../store/activities.store.js";
+import {useActivityStore} from "../store/activity.store.js";
 import {computed, onMounted} from "vue";
 
-const activitiesStore = useActivitiesStore();
+const activitiesStore = useActivityStore();
 
 onMounted( () => {
   activitiesStore.loadActivities();

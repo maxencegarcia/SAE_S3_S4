@@ -1,10 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import {storeToRefs} from "pinia";
-import { getLocations } from '../../services/Localsource/Localsource.activities.service.js'
-import {useActivitiesStore} from "../../store/activities.store.js";
+import { getLocations } from '../../services/Localsource/Localsource.offering.service.js'
+import {useActivityStore} from "../../store/activity.store.js";
 
-const activityStore = useActivitiesStore();
+const activityStore = useActivityStore();
 const { providerActivities} = storeToRefs(activityStore)
 const emplacements = ref([])
 const error = ref('')
