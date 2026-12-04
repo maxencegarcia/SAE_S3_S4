@@ -1,10 +1,12 @@
 <script setup>
+import CartButton from '../components/CartButton.vue'
 </script>
 <template>
   <div class="app-shell">
     <ul class="navbar">
       <li><router-link to="/">Accueil</router-link></li>
       <li><input type="search" placeholder="Rechercher…"></li>
+      <li><router-link to="/billetterie">Billetterie</router-link></li>
       <li>
         <router-link to="/login">Login</router-link>
         <router-link to="/register">Register</router-link>
@@ -13,6 +15,7 @@
           <li>Register</li>
         </ul> -->
       </li>
+      <li class="cart-item"><CartButton /></li>
     </ul>
 
     <main class="page-main">
@@ -36,6 +39,15 @@
   background: #ffffff;
   border-bottom: 1px solid #dcd8cf;
   margin: 0;
+  position: relative;
+}
+
+/* cart stays at the top right while the other links stay centered */
+.cart-item {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .navbar li {

@@ -1,0 +1,120 @@
+import { utilisateurs } from '../data/usersDatas.js'
+import { billets, panier, commandes, mailsEnvoyes } from '../data/ticketsDatas.js'
+import { ok, erreur, getUser } from './Localsource.prestation.service.js'
+
+const NOM_EVENEMENT = 'Game Award Édition 2026'
+const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function getBillets() {
+    return ok(billets)
+}
+
+// ---------- cart ----------
+
+function addToCart(idBillet) {
+    if (!billets.find(b => b.id === idBillet)) return erreur(404, 'Billet introuvable')
+
+    const ligne = panier.value.find(l => l.idBillet === idBillet)
+    if (ligne) {
+        ligne.quantite++
+    } else {
+        panier.value.push({ idBillet, quantite: 1 })
+    }
+    return ok(panier.value)
+}
+
+function removeFromCart(idBillet) {
+    panier.value = panier.value.filter(l => l.idBillet !== idBillet)
+    return ok(panier.value)
+}
+
+// cart lines with the ticket infos (name, price) and the line total
+function getCartLines() {
+    return panier.value
+        .filter(l => billets.some(b => b.id === l.idBillet)) // ignore unknown tickets
+        .map(l => {
+            const billet = billets.find(b => b.id === l.idBillet)
+            return { ...billet, quantite: l.quantite, total: billet.prix * l.quantite }
+        })
+}
+
+function getCartCount() {
+    return panier.value.reduce((nombre, l) => nombre + l.quantite, 0)
+}
+
+function getCartTotal() {
+    return getCartLines().reduce((somme, l) => somme + l.total, 0)
+}
+
+// ---------- checkout ----------
+
+// email of the connected user, null if nobody (or not a simple user) is connected
+function getBuyerEmail() {
+    const user = getUser()
+    if (user?.role !== 'user') return null
+
+    // ids are not unique between roles, so the role is checked too
+    const compte = utilisateurs.find(u => String(u.id) === String(user.id) && u.role === 'user')
+    // "mail" is the key used by the register form, "email" the one of the other accounts
+    return compte ? (compte.email || compte.mail || null) : null
+}
+
+// returns an error message, or null if the card looks valid
+function checkCard({ numero, expiration, cvc }) {
+    if (!/^\d{16}$/.test(numero.replace(/\s/g, ''))) return 'Numéro de carte invalide (16 chiffres)'
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiration)) return "Date d'expiration invalide (format MM/AA)"
+    if (!/^\d{3}$/.test(cvc)) return 'Cryptogramme invalide (3 chiffres)'
+
+    // a card is valid until the end of its expiration month
+    const [mois, annee] = expiration.split('/').map(Number)
+    if (new Date(2000 + annee, mois) < new Date()) return 'Carte expirée'
+    return null
+}
+
+function generateCode() {
+    return 'GA26-' + Math.random().toString(36).slice(2, 8).toUpperCase()
+}
+
+function buildMail(destinataire, tickets) {
+    const liste = tickets.map(t => `- ${t.nom} : ${t.code}`).join('\n')
+    return {
+        to: destinataire,
+        subject: `Vos billets - ${NOM_EVENEMENT}`,
+        body: `Merci pour votre achat !\n\nVoici vos billets :\n${liste}\n\nPrésentez ces codes à l'entrée.`,
+        sentAt: new Date().toISOString()
+    }
+}
+
+// async because the real version will be a request to the api
+async function checkout({ email, carte }) {
+    if (panier.value.length === 0) return erreur(400, 'Votre panier est vide')
+
+    // the account email wins over the typed one
+    const destinataire = getBuyerEmail() || email
+    if (!REGEX_EMAIL.test(destinataire || '')) return erreur(400, 'Adresse mail invalide')
+
+    const erreurCarte = checkCard(carte)
+    if (erreurCarte) return erreur(400, erreurCarte)
+
+    // one ticket (with its own code) per unit bought
+    const tickets = []
+    for (const ligne of getCartLines()) {
+        for (let i = 0; i < ligne.quantite; i++) {
+            tickets.push({ nom: ligne.nom, code: generateCode() })
+        }
+    }
+
+    const mail = buildMail(destinataire, tickets)
+    const commande = { id: Date.now(), email: destinataire, tickets, total: getCartTotal(), date: mail.sentAt }
+
+    // the card is only checked, never stored
+    commandes.value.push(commande)
+    mailsEnvoyes.value.push(mail)
+    panier.value = []
+
+    return ok({ commande, mail })
+}
+
+export default {
+    getBillets, addToCart, removeFromCart, getCartLines, getCartCount, getCartTotal, getBuyerEmail, checkout
+}

@@ -3,7 +3,8 @@
 
 import {reactive, ref, watch} from "vue";
 
-function charger(cle, parDefaut) {
+// exported so other data files can reuse it
+export function charger(cle, parDefaut) {
     try {
         const sauvegarde = localStorage.getItem(cle)
         return sauvegarde ? JSON.parse(sauvegarde) : parDefaut

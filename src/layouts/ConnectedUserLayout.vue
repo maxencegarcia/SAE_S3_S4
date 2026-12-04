@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import CartButton from '../components/CartButton.vue'
 const router = useRouter()
 function deconnexion() {
   localStorage.removeItem('user')
@@ -17,6 +18,7 @@ function gerercompte() {
     <ul class="navbar">
       <li><router-link to="/">Accueil</router-link></li>
       <li><input type="search" placeholder="Rechercher…"></li>
+      <li><router-link to="/billetterie">Billetterie</router-link></li>
       <li>
         <router-link to="/addprestation">proposer sa prestation</router-link>
         <!-- <ul class="dropdown">
@@ -26,6 +28,7 @@ function gerercompte() {
       <li><a href="#" @click.prevent="deconnexion">Disconect</a></li>
       <li><a href="#" @click.prevent="gerercompte">Gerrer mon compte</a></li>
 
+      <li class="cart-item"><CartButton /></li>
     </ul>
 
     <main class="page-main">
@@ -49,6 +52,15 @@ function gerercompte() {
   background: #ffffff;
   border-bottom: 1px solid #dcd8cf;
   margin: 0;
+  position: relative;
+}
+
+/* cart stays at the top right while the other links stay centered */
+.cart-item {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .navbar li {

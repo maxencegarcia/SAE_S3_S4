@@ -6,11 +6,11 @@ import {prestations, participe, pendingprestation, pendingrequest} from '../data
 let listeParticipe = [...participe]
 
 //Alias sans erreur pour éviter à avoir à recopier { error, status, datas } à chaque fois
-function ok(datas) {
+export function ok(datas) {
     return { error: 0, status: 200, datas }
 }
 //Alias pour une erreur pour éviter à avoir à recopier { error, status, datas } à chaque fois
-function erreur(status, message) {
+export function erreur(status, message) {
     return { error: 1, status, datas: message }
 }
 
@@ -18,7 +18,7 @@ function save(cle, valeur) {
     localStorage.setItem(cle, JSON.stringify(valeur))
 }
 
-function getUser() {
+export function getUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
 }
 

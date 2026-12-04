@@ -16,6 +16,8 @@ import RegisterView from "../views/RegisterView.vue";
 import RoleLayout from "../layouts/RoleLayout.vue";
 import AccountUser from "../views/AccountUser.vue";
 import OrgaUserView from "../views/OrgaUserView.vue";
+import TicketingView from "../views/TicketingView.vue";
+import CartView from "../views/CartView.vue";
 
 
 
@@ -34,6 +36,20 @@ const router = createRouter({
             component: RoleLayout,
             children: [
                 { path: '', component: EventView}
+            ]
+        },
+        {
+            path: '/billetterie',
+            component: RoleLayout,
+            children: [
+                { path: '', component: TicketingView }
+            ]
+        },
+        {
+            path: '/panier',
+            component: RoleLayout,
+            children: [
+                { path: '', component: CartView }
             ]
         },
         {
