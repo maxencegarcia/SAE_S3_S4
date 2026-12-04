@@ -3,6 +3,17 @@ import { billets, panier, commandes, mailsEnvoyes } from '../data/ticketsDatas.j
 import { ok, erreur, getUser } from './Localsource.prestation.service.js'
 
 const NOM_EVENEMENT = 'Game Award Édition 2026'
+
+//regular expression to verify that the string has the minimal
+//structure of a valid email address
+// the / / indicate delimit the expression
+// the ^ guarantees that the check starts at the first char of the string
+// [^\s@]+ vaidates first group of char before the @, checks any char except ^, \s or @ and repeats at least once with the +
+// @ is jsut a litteral char
+// [^\s@]+ vaidates second group of char after @
+// \. an escaped point, because a . means whatever char in regex
+// [^\s@]+ vaidates third group of char after the .
+// $ char that signifies end of string
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function getBillets() {
