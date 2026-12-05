@@ -1,15 +1,8 @@
 // login
 
-export const userRoles = Object.freeze({
-    ORGANIZER : "organizer",
-    PROVIDER : "provider",
-    USER : "user"
-});
 
-export const userStatus = Object.freeze({
-    REGISTERED : "registered",
-    PENDING : "pending",
-});
+
+import {userRoles, userStatus} from "../constants/data-constants.js";
 
 export const users = [
     {login: 'orga', password: 'mdp', id: 0, role: userRoles.ORGANIZER, email: 'organisateur@mail.com', status: userStatus.REGISTERED},

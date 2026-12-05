@@ -1,15 +1,11 @@
+import {offeringType} from "../constants/data-constants.js";
+
 export const services = [
     'Livre d\'or',
     'Réservation de place',
     'Planning de passage',
     'Vente de goodies'
 ]
-
-export const offeringType = Object.freeze({
-    TIMESLOT: "timeSlot",
-    SALE: "sale",
-    GUESTBOOK: "guestBook",
-});
 
 export const locations = [
     { id: 1, name: 'Scène principale' },

@@ -44,7 +44,7 @@ async function register() {
   }
 
 
-  const result = UserService.checkUserFromLocalSource(login.value, password.value, role.value);
+  const result = UserService.login(login.value, password.value, role.value);
   if (result.error!==0 ) { // || result.status==200
     erreur.value= result.data ;
     return;

@@ -13,7 +13,7 @@ const error = ref('')
 async function reject() {
   error.value = ''
   try {
-    await ActivityRequestsService.rejectParticipationRequest(requestId)
+    await ActivityRequestsService.rejectParticipationRequest(requestId, message)
     router.push('/organisateur/demandes-prestation')
   } catch (e) {
     error.value = 'Impossible de refuser la demande.'

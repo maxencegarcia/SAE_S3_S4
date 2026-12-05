@@ -6,17 +6,18 @@ import LoginView from '../views/LoginView.vue'
 import ProviderView from '../views/provider/ProviderView.vue'
 import Defaultlayout from '../layouts/Defaultlayout.vue'
 import ActivitiesView from '../views/ProvidersView.vue'
-import AddActivity from '../views/provider/ActivityProposition.vue'
+import AddActivity from '../views/provider/ParticipationPropositionView.vue'
 import OrganizerView from '../views/organizer/OrganizerView.vue'
 import Organizerlayout from '../layouts/OrganizerLayout.vue'
 import OrganizerActivitiesView from '../views/organizer/OrganizerActivitiesView.vue'
-import OrganizerPendingPrestation from "../views/organizer/OrganizerActivityRequests.vue";
+import OrganizerPendingPrestation from "../views/organizer/OrganizerParticipationRequestsVew.vue";
 
 import RegisterView from "../views/RegisterView.vue";
 import ProviderLayout from "../layouts/ProviderLayout.vue";
 import ActivityDetailsView from "../views/ActivityDetailsView.vue";
-import OrganizerActivityRequestDetails from "../views/organizer/OrganizerActivityRequestDetails.vue";
-import OrganizerActivityReject from "../views/organizer/OrganizerActivityReject.vue";
+import OrganizerActivityRequestDetails from "../views/organizer/OrganizerParticipationRequestDetails.vue";
+import OrganizerActivityReject from "../views/organizer/OrganizerParticipationRequestReject.vue";
+import {userRoles} from "../constants/data-constants.js";
 
 
 const router = createRouter({
@@ -113,11 +114,11 @@ const router = createRouter({
 router.beforeEach((to) => {
     const user = JSON.parse(localStorage.getItem('user') || 'null')
 
-    if (to.path.startsWith('/prestataire') && user?.role !== 'presta') {
+    if (to.path.startsWith('/prestataire') && user?.role !== userRoles.PROVIDER) {
         return '/login'
     }
 
-    if (to.path.startsWith('/organisateur') && user?.role !== 'orga') {
+    if (to.path.startsWith('/organisateur') && user?.role !== userRoles.ORGANIZER) {
         return '/login'
     }
 })

@@ -1,0 +1,21 @@
+export const userRoles = Object.freeze({
+    ORGANIZER : "organizer",
+    PROVIDER : "provider",
+    USER : "user"
+});
+
+export const userStatus = Object.freeze({
+    REGISTERED : "registered",
+    PENDING : "pending",
+});
+
+export const participationRequestStatus = Object.freeze({
+    PENDING : "pending",
+    REJECTED : "rejected",
+});
+
+export const offeringType = Object.freeze({
+    TIMESLOT: "timeSlot",
+    SALE: "sale",
+    GUESTBOOK: "guestBook",
+});

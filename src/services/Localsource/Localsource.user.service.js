@@ -1,65 +1,54 @@
 
 
-import {userRoles, users, userStatus} from "../../data/users.js";
+import { users as dataUsers} from "../../data/users.js";
+import {userRoles, userStatus} from "../../constants/data-constants.js";
+import {errorResponse, okResponse} from "../../utils/response.js";
 
 
-const usersList = [...users];
+const users = [...dataUsers];
 
 
-let CURRENT_USER_ID=usersList.length;
+let CURRENT_USER_ID=users.length;
 
-function getUser() {
+async function getUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
 }
 
-function getUserWithRole(role) {
-    const user = getUser();
-    return user?.role === role ? user : null;
+async function requireRole(role) {
+    const user = await getUser();
+    return user?.role === role ? okResponse(user) : errorResponse(403, "Accès refusé");
 }
 
-function checkCorrectPassword(login, password) {
-    let error_res=   {error : 1 , status : 404, data : "Login inexistant ou mot de passe incorrect" };
+async function login(login, password) {
+    const user = users.find(u => u.login === login);
 
-    for (let i=0; i<usersList.length; i++) {
-        let user = usersList[i];
-        if (user.login===login) {
-            return user.password===password
-                ?  { error : 0, status : 200 ,data : {id: user.id, login: user.login, role: user.role} }
-                : error_res;
+    if (!user || user.password !== password)
+        return errorResponse(401, 'Login ou mot de passe incorrect');
 
-        }
-    }
-
-    return  error_res;
+    const session = { id: user.id, login: user.login, role: user.role, sessionId: crypto.randomUUID() };
+    return okResponse(session);
 }
 
+export function createUser({ login, password, email, role, status }) {
+    if (!login || !email || !role || !status)
+        return errorResponse(400, 'Tous les champs sont obligatoires');
 
-function searchUser(login) {
-    for (let i=0; i<usersList.length; i++) {
-        let user = usersList[i];
-        if (user.login===login) {
-            return  { error : 0, status : 200 ,data : "Login déja existant" };
-        }
-    }
-    return {error : 1 , status : 404, data : "Utilisateur inexistant" };
+    if (!Object.values(userRoles).includes(role))
+        return errorResponse(400, 'Rôle invalide');
+
+    if (!Object.values(userStatus).includes(status))
+        return errorResponse(400, 'Statut invalide');
+
+    if (users.some(u => u.login === login))
+        return errorResponse(409, 'Ce login est déjà utilisé');
+
+    const user = { id: ++CURRENT_USER_ID, login, password, email, role, status };
+    users.push(user);
+
+    return okResponse({ id: user.id, login, email, role, status });
 }
-
-
-
-function createPendingProvider(name, email) {
-    const user = {id : ++CURRENT_USER_ID,
-        name : name,
-        email : email,
-        role : userRoles.PROVIDER,
-        status : userStatus.PENDING,
-        password : '',
-        login : ''
-    };
-    usersList.push(user);
-}
-
 
 
 export default {
-    checkCorrectPassword,  searchUser, getUserWithRole, createPendingProvider
+    requireRole, getUser, createUser, login
 }

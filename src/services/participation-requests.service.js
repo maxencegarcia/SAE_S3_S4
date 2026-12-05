@@ -16,14 +16,14 @@ async function proposeParticipationRequest(request) {
     return response
 }
 
-async function rejectParticipationRequestFromLocalSource(activityRequestId) {
-    return LocalSource.rejectParticipationRequest(activityRequestId)
+async function rejectParticipationRequestFromLocalSource(activityRequestId, message) {
+    return LocalSource.rejectParticipationRequest(activityRequestId, message)
 }
 
-async function rejectParticipationRequest(activityRequestId) {
+async function rejectParticipationRequest(activityRequestId, message) {
     let response = null
     try {
-        response = await rejectParticipationRequestFromLocalSource(activityRequestId)
+        response = await rejectParticipationRequestFromLocalSource(activityRequestId, message)
     } catch (err) {
         response = { error: 1, status: 500, data: 'Erreur lors du refus de la demande' }
     }
@@ -44,45 +44,39 @@ async function acceptParticipationRequest(activityRequestId) {
     return response
 }
 
-async function getParticipationRequestsFromLocalSource() {
-    let response = null
-    try {
-        response = await LocalSource.getParticipationRequests();
-    } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de demande d'activité" }
-    }
-    return response
+async function getPendingParticipationRequestsFromLocalSource() {
+    return await LocalSource.getPendingParticipationRequests();
 }
 
-async function getParticipationRequests() {
+async function getPendingParticipationRequests() {
     let response = null
     try {
-        response = await getParticipationRequestsFromLocalSource();
+        response = await getPendingParticipationRequestsFromLocalSource();
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de la demande d'activité" }
+        response = { error: 1, status: 500, data: "Erreur lors de la lecture des demandes de participation" }
     }
     return response
 }
 
 async function getParticipationRequestFromLocalSource(id) {
-    let response = null
-    try {
-        response = await LocalSource.getParticipationRequest(id);
-    } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de demande d'activité" }
-    }
-    return response
+    return LocalSource.getParticipationRequest(id);
 }
 
 
 async function getParticipationRequest(id) {
-    return await getParticipationRequestFromLocalSource(id);
+    let response = null
+    try {
+        response = await getParticipationRequestFromLocalSource(id);
+    } catch (err) {
+        response = { error: 1, status: 500, data: "Erreur lors de la lecture de la demande de participation" }
+    }
+    return response
 }
 
 export default {
     proposeParticipationRequest,
     rejectParticipationRequest,
     acceptParticipationRequest,
-    getParticipationRequests,
+    getPendingParticipationRequests,
     getParticipationRequest
 }
