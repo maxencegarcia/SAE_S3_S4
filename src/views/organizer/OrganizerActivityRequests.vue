@@ -10,8 +10,8 @@ let locations = ref([])
 let activityRequests=ref([])
 
 async function load() {
-  locations.value=await  ActivitiesService.getLocations().data;
-  activityRequests.value =(await ActivityRequestsService.getActivityRequests()).data;
+  locations.value = (await ActivitiesService.getLocations()).data;
+  activityRequests.value = (await ActivityRequestsService.getActivityRequests()).data;
 }
 onMounted ( async function () {
   await load();
@@ -28,7 +28,7 @@ const error = ref('')
 const description = ref('')
 
 function locationName(id) {
-  return locations.find(e => e.id === Number(id))?.name ?? 'Inconnu'
+  return locations.value.find(e => e.id === Number(id))?.name ?? 'Inconnu'
 }
 
 
@@ -57,7 +57,8 @@ function locationName(id) {
           <li><strong>Email :</strong> {{ p.email }}</li>
           <li><strong>Date :</strong> {{ p.date }}</li>
           <li><strong>Créneau :</strong> {{ p.timeSlot }}</li>
-          <!--          <li><strong>Emplacement :</strong> {{ locationName(p.locationId) }}</li>-->
+          <li><strong>Emplacement :</strong> {{ locationName(p.locationId) }}</li>
+          <li><strong>image :</strong><img v-if="p.image" :src="p.image" alt="Image de la prestation" class="miniature"></li>
         </ul>
       </div>
 
@@ -159,7 +160,14 @@ ul {
   cursor: pointer;
   transition: filter 0.15s, transform 0.1s;
 }
-
+.miniature {
+  display: block;
+  width: 200px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 4px;
+}
 .btn:hover { filter: brightness(1.1); }
 .btn:active { transform: scale(0.96); }
 

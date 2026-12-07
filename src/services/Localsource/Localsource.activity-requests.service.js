@@ -20,7 +20,7 @@ function findRequestIndex(id) {
     return activityRequests.findIndex(r => r.id === Number(id));
 }
 
-export async function offerActivity({ providerName, email, activityName, type, date, timeSlot, locationId, description }) {
+export async function offerActivity({ providerName, email, activityName, type, date, timeSlot, locationId, description, image }) {
     const id = nextActivityRequestId++;
     activityRequests.push({
         id,
@@ -31,7 +31,8 @@ export async function offerActivity({ providerName, email, activityName, type, d
         date,
         timeSlot,
         locationId: Number(locationId),
-        description
+        description,
+        image
     });
     return okResponse({ id });
 }

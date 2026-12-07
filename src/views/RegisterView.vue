@@ -1,24 +1,30 @@
 <template>
   <div class="login-card">
     <h2>Enregistrement</h2>
-    <p>Veuillez vous enregistrer</p>
+    <p>Veuillez vous enregistrer en tant que utilisateur </p>
 
     <p v-if="erreur" style="color: red; font-size: 13px;">{{ erreur }}</p>
 
     <label>Définissez votre login
       <input type="text" v-model="login">
     </label>
-    <label>Définissez votre password
+    <label>Définissez votre mot de passe
       <input type="password" v-model="password">
     </label>
-    <label>
-      <select v-model="role">
-        <option value="user" selected>utilisateur enregistrer</option>
-        <option value="presta">prestataire</option>
-        <option value="orga">organisateur</option>
-      </select>
+    <label>confirmer votre mot de passe
+      <input type="password" v-model="confirmpassword">
     </label>
-    <input type="button" value="Confirmer" @click="register">
+    <label>Définissez votre email
+      <input type="email" v-model="email">
+    </label>
+<!--    <label>-->
+<!--      <select v-model="role">-->
+<!--        <option value="user" selected>utilisateur enregistrer</option>-->
+<!--        <option value="presta">prestataire</option>-->
+<!--        <option value="orga">organisateur</option>-->
+<!--      </select>-->
+<!--    </label>-->
+    <input type="button" value="Confirmer" @click="enregistrer">
   </div>
 </template>
 
@@ -30,21 +36,26 @@ import UserService from "../services/user.service.js";
 
 const login = ref('')
 const password = ref('')
-const role = ref('')
+const email = ref('')
+const role = 'user'
+const confirmpassword = ref('')
 const erreur = ref('')
 const router = useRouter()
 
 // pour info les nouveaux login sont supprimé quand on redemarre le serveur il faudrait regler cela pour la partie sql
+// c0est regler avant le sql
 
-
-async function register() {
-  if(login.value === "" || password.value === "") {
-    erreur.value = "les login et mot de passe sont obligatoire"
+async function enregistrer() {
+  if (password.value !== confirmpassword.value) {
+    erreur.value = "les 2 mots de passe doivent être identiques"
+    return;
+  }
+  if(login.value === "" || password.value === "" || email.value === "") {
+    erreur.value = "le login, le mot de passe et l'email sont obligatoires"
     return;
   }
 
-
-  const result = UserService.checkUserFromLocalSource(login.value, password.value, role.value);
+  const result = UserService.checkUserFromLocalSource(login.value, password.value, email.value, role);
   if (result.error!==0 ) { // || result.status==200
     erreur.value= result.data ;
     return;

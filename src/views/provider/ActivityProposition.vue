@@ -22,6 +22,7 @@ const type = ref('')
 const date = ref('')
 const nomprestataire = ref('')
 const email = ref('')
+const image = ref('')
 const creneau = ref('')
 const idEmplacement = ref('')
 const erreur = ref('')
@@ -48,7 +49,8 @@ async function valider() {
     date: date.value,
     timeSlot: creneau.value,
     locationId: idEmplacement.value,
-    description: description.value
+    description: description.value,
+    image: image.value
   })
   console.log(activityStore.providerActivities);
 
@@ -56,17 +58,28 @@ async function valider() {
   router.push('/')
 }
 
-async function resize(fichier){
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas')
-    canvas.width = img.width * 0.3
-    canvas.height = img.height * 0.3
-    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-  }
+//important sinon les fichier son trop gros et on risque de trop remplir le localhost
+function resize(fichier, largeurMax = 600) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => {
+      const ratio = Math.min(1, largeurMax / img.width)
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width * ratio
+      canvas.height = img.height * ratio
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(img.src)
+      resolve(canvas.toDataURL('image/jpeg', 0.7))
+    }
+    img.onerror = reject
+    img.src = URL.createObjectURL(fichier)
+  })
 }
-async function chooseimage(e) {
 
+async function choisirImage(e) {
+  const fichier = e.target.files[0]
+  if (!fichier) return
+  image.value = await resize(fichier)
 }
 </script>
 
@@ -114,7 +127,7 @@ async function chooseimage(e) {
         </select>
       </label>
       <label> L'image pour votre prestation (optionnel)
-      <input class="form-control" type="file" id="filephoto" accept="image/*"/>
+      <input class="form-control" type="file" id="filephoto" accept="image/*" @change="choisirImage"/>
       </label>
       <button class="btn btn-success align-self-start" type="submit">Valider</button>
       <router-link class="btn btn-danger align-self-start " to="/">Annuler</router-link>

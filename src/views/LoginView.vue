@@ -58,9 +58,11 @@ async function connexion() {
     if (user.role === "presta") {
       router.push('/prestataire')
     }
-    else {
+    else if (user.role === "orga") {
       router.push('/organisateur')
   }
+  else
+    router.push('/')
 
 
   // Pour apres login api

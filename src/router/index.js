@@ -17,6 +17,12 @@ import ProviderLayout from "../layouts/ProviderLayout.vue";
 import ActivityDetailsView from "../views/ActivityDetailsView.vue";
 import OrganizerActivityRequestDetails from "../views/organizer/OrganizerActivityRequestDetails.vue";
 import OrganizerActivityReject from "../views/organizer/OrganizerActivityReject.vue";
+import RoleLayout from "../layouts/RoleLayout.vue";
+import AccountUser from "../views/AccountUser.vue";
+import OrgaUserView from "../views/OrgaUserView.vue";
+import TicketingView from "../views/TicketingView.vue";
+import CartView from "../views/CartView.vue";
+
 
 
 const router = createRouter({
@@ -24,16 +30,37 @@ const router = createRouter({
     routes: [
         {
             path: '/',
-            component: Defaultlayout,
+            component: RoleLayout ,
             children: [
                 { path: '', component: HomeView}
             ]
         },
         {
             path: '/prestations',
-            component: Defaultlayout,
+            component: RoleLayout,
             children: [
                 { path: '', component: ActivitiesView}
+            ]
+        },
+        {
+            path: '/billetterie',
+            component: RoleLayout,
+            children: [
+                { path: '', component: TicketingView }
+            ]
+        },
+        {
+            path: '/panier',
+            component: RoleLayout,
+            children: [
+                { path: '', component: CartView }
+            ]
+        },
+        {
+            path: '/account/:id',
+            component: RoleLayout ,
+            children: [
+                { path: '', component: AccountUser }
             ]
         },
         {
@@ -55,6 +82,13 @@ const router = createRouter({
             component: Organizerlayout,
             children: [
                 { path: '', component: OrganizerView}
+            ]
+        },
+        {
+            path: '/organisateur/utilisateurs',
+            component: Organizerlayout,
+            children: [
+                { path: '', component: OrgaUserView}
             ]
         },
         {

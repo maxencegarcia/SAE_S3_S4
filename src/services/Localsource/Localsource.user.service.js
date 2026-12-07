@@ -1,76 +1,82 @@
+import { users, saveUsers } from "../../data/users.js";
+import router from "../../router/index.js";
+import { okResponse, errorResponse } from "../../utils/response.js";
 
-
-import { users } from "../../data/users.js";
-
-
-const usersList = [...users];
-
-
-let CURRENT_USER_ID=usersList.length;
-
-function getUser() {
+function getCurrentUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
 }
 
 function requireRole(role) {
-    const user = getUser()
+    const user = getCurrentUser()
     if (!user || user.role !== role) {
         return null
     }
     return user
 }
 
-function checkCorrectPassword(login, password) {
-    let error_res=   {error : 1 , status : 404, data : "Login inexistant ou mot de passe incorrect" };
-    for (let i=0; i<usersList.length; i++) {
-        let utilisateur = usersList[i];
-        if (utilisateur.login===login) {
-            return utilisateur.password===password
-                ?  { error : 0, status : 200 ,data : {id: utilisateur.id, login: utilisateur.login, role: utilisateur.role} }
-                : error_res;
-
-        }
-    }
-    return  error_res;
+function getUsers() {
+    return okResponse(users)
 }
 
+function checkCorrectPassword(login, password) {
+    const error_res = errorResponse(404, "Login inexistant ou mot de passe incorrect")
+    const utilisateur = users.find(u => u.login === login)
+    if (!utilisateur) return error_res
+    return utilisateur.password === password
+        ? okResponse({id: utilisateur.id, login: utilisateur.login, role: utilisateur.role})
+        : error_res
+}
 
 function searchUser(login) {
-    for (let i=0; i<usersList.length; i++) {
-        let utilisateur = usersList[i];
-        if (utilisateur.login===login) {
-            return  { error : 0, status : 200 ,data : "Login déja existant0" };
-        }
+    if (users.some(u => u.login === login)) {
+        return okResponse("Login déja existant")
     }
-    return {error : 1 , status : 404, data : "Utilisateur inexistant" };
+    return errorResponse(404, "Utilisateur inexistant")
 }
 
-/*function addUser(login, password, role) {
-
-    if (searchUser(login)) {
-        return {error : 0, status: 409, data : "Un utilisateur avec ce login existe déja"}
+// crée un compte ; refuse les doublons de login ou d'email
+function checkUser(login, password, email, role, redirect = "1") {
+    if (users.some(u => u.login === login || u.email === email)) {
+        return errorResponse(409, "Login ou email deja existant impossible de creer des doublon")
     }
 
-    let id = ++CURRENT_USER_ID;
+    const id = users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
+    users.push({login, password, id, role, email, status: 'registered'})
+    saveUsers()
 
-    const user = {login, password,  role, id};
-    if (role==="presta") {
-        pendingRequest.value.push(user);
-        router.push('/login');
+    if (redirect === "1") {
+        router.push('/login')
     }
-    else {
-        users.push(user);
+    return okResponse("login disponible")
+}
+
+function removeUserAccount(id) {
+    const index = users.findIndex(u => String(u.id) === String(id))
+    if (index > -1) {
+        users.splice(index, 1)
+        saveUsers()
     }
-    return { error: 0, status: 201, data: user }
-}*/
+    return okResponse("Compte supprimé")
+}
+
+// un champ vide ou undefined n'est pas modifié
+function ModifyAccount(id, login, password, email) {
+    const user = users.find(u => String(u.id) === String(id))
+    if (!user) return errorResponse(404, "Utilisateur inexistant")
+
+    if (login !== '' && login !== undefined) user.login = login
+    if (password !== '' && password !== undefined) user.password = password
+    if (email !== '' && email !== undefined) user.email = email
+    saveUsers()
+    return okResponse({id: user.id, login: user.login, role: user.role})
+}
 
 function createPendingProvider(name, email) {
-    const user = {id : ++CURRENT_USER_ID , name : name, email : email};
-    usersList.push(user);
+    const id = users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
+    users.push({id, name, email})
 }
 
-
-
 export default {
-    getUser: checkCorrectPassword,  searchUser, requireRole, createPendingProvider
+    getUser: checkCorrectPassword, getUsers, getCurrentUser, searchUser, checkUser,
+    removeUserAccount, ModifyAccount, requireRole, createPendingProvider
 }
