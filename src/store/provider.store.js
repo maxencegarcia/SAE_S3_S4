@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import pro from "../services/offering.service.js";
 import {compareStringValue} from "../utils/string.utils.js";
 import ProviderService from "../services/provider.service.js";
-export const useProviderStore = defineStore('activities', () => {
+export const useProviderStore = defineStore('provider', () => {
 
     // 1. data
     const providers = ref([])
