@@ -1,28 +1,29 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
+
+import DefaultLayout from '../layouts/Defaultlayout.vue'
+import OrganizerLayout from '../layouts/OrganizerLayout.vue'
+import RoleLayout from '../layouts/RoleLayout.vue'
 
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
+import RegisterView from '../views/RegisterView.vue'
+import ProvidersView from '../views/ProvidersView.vue'
+import ActivityDetailsView from '../views/ActivityDetailsView.vue'
+import AccountUser from '../views/AccountUser.vue'
+import TicketingView from '../views/TicketingView.vue'
+import CartView from '../views/CartView.vue'
+import OrgaUserView from '../views/OrgaUserView.vue'
+
 import ProviderView from '../views/provider/ProviderView.vue'
-import Defaultlayout from '../layouts/Defaultlayout.vue'
-import ActivitiesView from '../views/ActivitiesView.vue'
-import AddActivity from '../views/provider/ActivityProposition.vue'
+import ParticipationPropositionView from '../views/provider/ParticipationPropositionView.vue'
+
 import OrganizerView from '../views/organizer/OrganizerView.vue'
-import Organizerlayout from '../layouts/OrganizerLayout.vue'
 import OrganizerActivitiesView from '../views/organizer/OrganizerActivitiesView.vue'
-import OrganizerPendingPrestation from "../views/organizer/OrganizerActivityRequests.vue";
+import OrganizerParticipationRequestsView from '../views/organizer/OrganizerParticipationRequestsVew.vue'
+import OrganizerParticipationRequestDetails from '../views/organizer/OrganizerParticipationRequestDetails.vue'
+import OrganizerParticipationRequestReject from '../views/organizer/OrganizerParticipationRequestReject.vue'
 
-import RegisterView from "../views/RegisterView.vue";
-import ProviderLayout from "../layouts/ProviderLayout.vue";
-import ActivityDetailsView from "../views/ActivityDetailsView.vue";
-import OrganizerActivityRequestDetails from "../views/organizer/OrganizerActivityRequestDetails.vue";
-import OrganizerActivityReject from "../views/organizer/OrganizerActivityReject.vue";
-import RoleLayout from "../layouts/RoleLayout.vue";
-import AccountUser from "../views/AccountUser.vue";
-import OrgaUserView from "../views/OrgaUserView.vue";
-import TicketingView from "../views/TicketingView.vue";
-import CartView from "../views/CartView.vue";
-
+import { userRoles } from '../constants/data-constants.js'
 
 
 const router = createRouter({
@@ -30,16 +31,16 @@ const router = createRouter({
     routes: [
         {
             path: '/',
-            component: RoleLayout ,
+            component: RoleLayout,
             children: [
-                { path: '', component: HomeView}
+                { path: '', component: HomeView }
             ]
         },
         {
             path: '/prestations',
             component: RoleLayout,
             children: [
-                { path: '', component: ActivitiesView}
+                { path: '', component: ProvidersView }
             ]
         },
         {
@@ -58,100 +59,103 @@ const router = createRouter({
         },
         {
             path: '/account/:id',
-            component: RoleLayout ,
+            component: RoleLayout,
             children: [
                 { path: '', component: AccountUser }
             ]
         },
         {
             path: '/login',
-            component: Defaultlayout,
+            component: DefaultLayout,
             children: [
-                { path: '', component: LoginView}
+                { path: '', component: LoginView }
             ]
         },
         {
             path: '/register',
-            component: Defaultlayout,
+            component: DefaultLayout,
             children: [
-                { path: '', component: RegisterView}
+                { path: '', component: RegisterView }
             ]
         },
         {
             path: '/organisateur',
-            component: Organizerlayout,
+            component: OrganizerLayout,
             children: [
-                { path: '', component: OrganizerView}
+                { path: '', component: OrganizerView }
             ]
         },
         {
             path: '/organisateur/utilisateurs',
-            component: Organizerlayout,
+            component: OrganizerLayout,
             children: [
-                { path: '', component: OrgaUserView}
+                { path: '', component: OrgaUserView }
             ]
         },
         {
-            path : '/organisateur/prestations',
-            component: Organizerlayout,
-            children : [
-                {path : '', component : OrganizerActivitiesView}
+            path: '/organisateur/prestations',
+            component: OrganizerLayout,
+            children: [
+                { path: '', component: OrganizerActivitiesView }
             ]
         },
         {
-            path : '/organisateur/demandes-prestation/details/:id',
-            component: Organizerlayout,
-            children : [
-                {path : '', component : OrganizerActivityRequestDetails}
+            path: '/organisateur/demandes-prestation/details/:id',
+            component: OrganizerLayout,
+            children: [
+                { path: '', component: OrganizerParticipationRequestDetails }
             ]
         },
         {
-            path : '/demande-prestation',
-            component: Organizerlayout,
-            children : [
-                {path : '', component : AddActivity}
+            path: '/demande-prestation',
+            component: OrganizerLayout,
+            children: [
+                { path: '', component: ParticipationPropositionView }
             ]
         },
         {
             path: '/prestataire',
-            component: Organizerlayout,
+            component: OrganizerLayout,
             children: [
-                { path: '', component: ProviderView}
+                { path: '', component: ProviderView }
             ]
         },
         {
-            path : '/prestations/:id',
-            component : Defaultlayout,
+            path: '/prestations/:id',
+            component: DefaultLayout,
             children: [
-                {path :'', name: 'prestations', component: ActivityDetailsView }
+                { path: '', name: 'prestations', component: ActivityDetailsView }
             ]
         },
         {
-            path : '/organisateur/demandes-prestation',
-            component : Organizerlayout,
+            path: '/organisateur/demandes-prestation',
+            component: OrganizerLayout,
             children: [
-                {path :'',  component: OrganizerPendingPrestation }
+                { path: '', component: OrganizerParticipationRequestsView }
             ]
         },
         {
-            path : '/organisateur/demandes-prestation/refuser/:id',
-            component : Organizerlayout,
+            path: '/organisateur/demandes-prestation/refuser/:id',
+            component: OrganizerLayout,
             children: [
-                {path :'',  component: OrganizerActivityReject }
+                { path: '', component: OrganizerParticipationRequestReject }
             ]
         }
-
     ]
 })
 
 router.beforeEach((to) => {
     const user = JSON.parse(localStorage.getItem('user') || 'null')
 
-    if (to.path.startsWith('/prestataire') && user?.role !== 'presta') {
+    if (to.path.startsWith('/prestataire') && user?.role !== userRoles.PROVIDER) {
         return '/login'
     }
 
-    if (to.path.startsWith('/organisateur') && user?.role !== 'orga') {
+    if (to.path.startsWith('/organisateur') && user?.role !== userRoles.ORGANIZER) {
+        return '/login'
+    }
+
+    if (to.path.startsWith('/account') && !user) {
         return '/login'
     }
 })

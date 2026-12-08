@@ -1,23 +1,24 @@
 <template>
   <div class="login-card">
     <h2>Gestion du compte</h2>
-    <p>gerer votre compte ici</p>
-    <button @click="ouvrirPopup"> modifier mon compte </button>
-    <button @click="deleateaccount">suuprimer mon compte</button>
+    <p>Gérez votre compte ici</p>
+    <p v-if="erreur" style="color: red; font-size: 13px;">{{ erreur }}</p>
+    <button @click="ouvrirPopup">Modifier mon compte</button>
+    <button @click="supprimerCompte">Supprimer mon compte</button>
   </div>
 <!--  pop up de modification de compte-->
     <div v-if="popupOuverte" class="overlay">
       <div class="popup">
-        <h2>Modifier les informations de votre compte si vous ne souhaiter pas qu'une information soit modifier alors laisser la case vide</h2>
+        <h2>Modifiez les informations de votre compte. Laissez vide une case pour ne pas la modifier.</h2>
         login
         <input type="text" placeholder="Nouveau login" v-model="login">
         email
-        <input type="text" placeholder="Nouveau email" v-model="email">
+        <input type="email" placeholder="Nouvel email" v-model="email">
         mot de passe
-        <input type="text" placeholder="Nouveau mot de passe " v-model="password">
+        <input type="password" placeholder="Nouveau mot de passe" v-model="password">
 
         <div class="actions">
-          <button @click="ModifyAccount">
+          <button @click="modifierCompte">
             Valider
           </button>
 
@@ -34,25 +35,42 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import UserService from "../services/user.service.js";
-import userService from "../services/user.service.js";
+import { isErrorResponse } from "../utils/response.js";
+
 const user = JSON.parse(localStorage.getItem('user') || 'null')
 const router = useRouter()
 const popupOuverte = ref(false)
-const login = ref()
-const password = ref()
-const email = ref()
+const login = ref('')
+const password = ref('')
+const email = ref('')
+const erreur = ref('')
 
-
-function ModifyAccount(){
-  userService.ModifyAccountFromLocalSource(user.id, login.value, password.value, email.value)
+async function modifierCompte() {
+  erreur.value = ''
+  const result = await UserService.modifyAccount(user.id, {
+    login: login.value,
+    password: password.value,
+    email: email.value
+  })
+  if (isErrorResponse(result)) {
+    erreur.value = result.data
+    return
+  }
+  // garde la session à jour si le login a changé
+  localStorage.setItem('user', JSON.stringify({ ...user, login: result.data.login }))
   fermerPopup()
 }
 
-function deleateaccount(){
-  const user = JSON.parse(localStorage.getItem('user') || 'null')
-  UserService.RemoveUserAccountFromLocalSource(user.id)
-  deconnexion() // sinon il ne deconnectais pas automatiquement
+async function supprimerCompte() {
+  erreur.value = ''
+  const result = await UserService.removeUserAccount(user.id)
+  if (isErrorResponse(result)) {
+    erreur.value = result.data
+    return
+  }
+  deconnexion() // sinon il ne se déconnecte pas automatiquement
 }
+
 function deconnexion() {
   localStorage.removeItem('user')
   router.push('/')
@@ -64,8 +82,12 @@ function ouvrirPopup() {
 
 function fermerPopup() {
   popupOuverte.value = false
+  login.value = ''
+  password.value = ''
+  email.value = ''
 }
 </script>
+
 <style scoped>
 
 .tabs {

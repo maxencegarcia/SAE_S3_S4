@@ -16,7 +16,7 @@
           Découvrez les jeux qui ont marqué l'année, les talents qui les ont façonnés et les récompenses qui célèbrent le meilleur de l'industrie vidéoludique.
         </p>
         <RouterLink to="/prestations" class="hero-btn">
-          Accéder aux événements
+          Accéder aux prestataires
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2.5"
             stroke-linecap="round" stroke-linejoin="round"

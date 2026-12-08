@@ -1,82 +1,117 @@
 import { users, saveUsers } from "../../data/users.js";
-import router from "../../router/index.js";
-import { okResponse, errorResponse } from "../../utils/response.js";
+import { userRoles, userStatus } from "../../constants/data-constants.js";
+import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
 
-function getCurrentUser() {
+
+function nextUserId() {
+    return users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
+}
+
+// Simule la lecture de la session par le serveur
+async function getCurrentUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
 }
 
-function requireRole(role) {
-    const user = getCurrentUser()
-    if (!user || user.role !== role) {
-        return null
-    }
-    return user
+async function requireRole(role) {
+    const user = await getCurrentUser();
+    return user?.role === role ? okResponse(user) : errorResponse(403, "Accès refusé");
 }
 
-function getUsers() {
-    return okResponse(users)
+// L'utilisateur connecté peut agir sur son propre compte, l'organisateur sur tous
+async function requireSelfOrOrganizer(id) {
+    const user = await getCurrentUser();
+    if (!user)
+        return errorResponse(401, "Non connecté");
+    if (user.role !== userRoles.ORGANIZER && String(user.id) !== String(id))
+        return errorResponse(403, "Accès refusé");
+    return okResponse(user);
 }
 
-function checkCorrectPassword(login, password) {
-    const error_res = errorResponse(404, "Login inexistant ou mot de passe incorrect")
-    const utilisateur = users.find(u => u.login === login)
-    if (!utilisateur) return error_res
-    return utilisateur.password === password
-        ? okResponse({id: utilisateur.id, login: utilisateur.login, role: utilisateur.role})
-        : error_res
+async function login(login, password) {
+    const user = users.find(u => u.login === login);
+
+    if (!user || user.password !== password)
+        return errorResponse(401, 'Login ou mot de passe incorrect');
+
+    const session = { id: user.id, login: user.login, role: user.role, sessionId: crypto.randomUUID() };
+    return okResponse(session);
 }
 
-function searchUser(login) {
-    if (users.some(u => u.login === login)) {
-        return okResponse("Login déja existant")
-    }
-    return errorResponse(404, "Utilisateur inexistant")
+async function getUsers() {
+    const authorization = await requireRole(userRoles.ORGANIZER);
+    if (isErrorResponse(authorization))
+        return authorization;
+
+    return okResponse(users.map(({ password, ...user }) => ({ ...user })));
 }
 
-// crée un compte ; refuse les doublons de login ou d'email
-function checkUser(login, password, email, role, redirect = "1") {
-    if (users.some(u => u.login === login || u.email === email)) {
-        return errorResponse(409, "Login ou email deja existant impossible de creer des doublon")
-    }
+// Fonction interne : utilisée par les autres services de la source locale
+function createUser({ login, password, email, role, status }) {
+    if (!login || !email || !role || !status)
+        return errorResponse(400, 'Tous les champs sont obligatoires');
 
-    const id = users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
-    users.push({login, password, id, role, email, status: 'registered'})
-    saveUsers()
+    if (!Object.values(userRoles).includes(role))
+        return errorResponse(400, 'Rôle invalide');
 
-    if (redirect === "1") {
-        router.push('/login')
-    }
-    return okResponse("login disponible")
+    if (!Object.values(userStatus).includes(status))
+        return errorResponse(400, 'Statut invalide');
+
+    if (users.some(u => u.login === login || u.email === email))
+        return errorResponse(409, 'Ce login ou cet email est déjà utilisé');
+
+    const user = { id: nextUserId(), login, password, email, role, status };
+    users.push(user);
+    saveUsers();
+
+    return okResponse({ id: user.id, login, email, role, status });
 }
 
-function removeUserAccount(id) {
-    const index = users.findIndex(u => String(u.id) === String(id))
-    if (index > -1) {
-        users.splice(index, 1)
-        saveUsers()
-    }
-    return okResponse("Compte supprimé")
+// Inscription publique : uniquement des utilisateurs « public enregistré »
+async function register({ login, password, email }) {
+    if (!password)
+        return errorResponse(400, 'Tous les champs sont obligatoires');
+
+    return createUser({ login, password, email, role: userRoles.USER, status: userStatus.REGISTERED });
 }
 
-// un champ vide ou undefined n'est pas modifié
-function ModifyAccount(id, login, password, email) {
-    const user = users.find(u => String(u.id) === String(id))
-    if (!user) return errorResponse(404, "Utilisateur inexistant")
+async function removeUserAccount(id) {
+    const authorization = await requireSelfOrOrganizer(id);
+    if (isErrorResponse(authorization))
+        return authorization;
 
-    if (login !== '' && login !== undefined) user.login = login
-    if (password !== '' && password !== undefined) user.password = password
-    if (email !== '' && email !== undefined) user.email = email
-    saveUsers()
-    return okResponse({id: user.id, login: user.login, role: user.role})
+    const index = users.findIndex(u => String(u.id) === String(id));
+    if (index === -1)
+        return errorResponse(404, "Utilisateur inexistant");
+
+    users.splice(index, 1);
+    saveUsers();
+    return okResponse({ id });
 }
 
-function createPendingProvider(name, email) {
-    const id = users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
-    users.push({id, name, email})
+// Un champ vide ou undefined n'est pas modifié
+async function modifyAccount(id, { login, password, email }) {
+    const authorization = await requireSelfOrOrganizer(id);
+    if (isErrorResponse(authorization))
+        return authorization;
+
+    const user = users.find(u => String(u.id) === String(id));
+    if (!user)
+        return errorResponse(404, "Utilisateur inexistant");
+
+    if (login && users.some(u => u.login === login && u.id !== user.id))
+        return errorResponse(409, 'Ce login est déjà utilisé');
+    if (email && users.some(u => u.email === email && u.id !== user.id))
+        return errorResponse(409, 'Cet email est déjà utilisé');
+
+    if (login) user.login = login;
+    if (password) user.password = password;
+    if (email) user.email = email;
+    saveUsers();
+
+    return okResponse({ id: user.id, login: user.login, email: user.email, role: user.role });
 }
+
 
 export default {
-    getUser: checkCorrectPassword, getUsers, getCurrentUser, searchUser, checkUser,
-    removeUserAccount, ModifyAccount, requireRole, createPendingProvider
+    getCurrentUser, requireRole, login, getUsers, createUser, register, removeUserAccount, modifyAccount
 }

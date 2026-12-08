@@ -1,30 +1,35 @@
 import { reactive } from "vue";
+import { userRoles, userStatus } from "../constants/data-constants.js";
+
+// Clé du localStorage où les comptes sont sauvegardés.
+// Elle a changé avec le passage aux constantes de rôles : les anciennes sauvegardes
+// (clé 'utilisateurs', rôles 'orga'/'presta') sont ignorées.
+const STORAGE_KEY = 'users';
 
 // lit une valeur dans le localStorage (ou renvoie la valeur par défaut)
-export function load(cle, parDefaut) {
+export function load(key, defaultValue) {
     try {
-        const sauvegarde = localStorage.getItem(cle)
-        return sauvegarde ? JSON.parse(sauvegarde) : parDefaut
+        const saved = localStorage.getItem(key)
+        return saved ? JSON.parse(saved) : defaultValue
     } catch {
-        return parDefaut
+        return defaultValue
     }
 }
 
-export const users = reactive(load('utilisateurs', [
-    {login: 'orga', password: 'mdp', id: 0, role: 'orga', email: 'organisateur@mail.com', status : 'registered'},
-    {login: 'orgaadmin', password: 'admin123', id: 2, role: 'orga', email : 'orgaadmin@mail.com' , status :'registered'},
-    {login: 'presta', password: 'mdp', id: 1, role: 'presta', email : 'presta@mail.com', status : "registered"},
-    {login: 'webdev', password: 'webdev123', id: 3, role: 'presta', email : 'webdev@mail.com', status: 'registered'},
-    {login: 'user', password: 'user', id: 4, role: 'user', email : 'user@mail.com', status: 'registered'}
+export const users = reactive(load(STORAGE_KEY, [
+    {login: 'orga', password: 'mdp', id: 0, role: userRoles.ORGANIZER, email: 'organisateur@mail.com', status: userStatus.REGISTERED},
+    {login: 'orgaadmin', password: 'admin123', id: 2, role: userRoles.ORGANIZER, email: 'orgaadmin@mail.com', status: userStatus.REGISTERED},
+    {login: 'presta', password: 'mdp', id: 1, role: userRoles.PROVIDER, email: 'presta@mail.com', status: userStatus.REGISTERED},
+    {login: 'webdev', password: 'webdev123', id: 3, role: userRoles.PROVIDER, email: 'webdev@mail.com', status: userStatus.REGISTERED},
+    {login: 'user', password: 'user', id: 4, role: userRoles.USER, email: 'user@mail.com', status: userStatus.REGISTERED}
 ]))
 
 // sauvegarde la liste des utilisateurs (les comptes créés survivent au rechargement)
 export function saveUsers() {
-    localStorage.setItem('utilisateurs', JSON.stringify(users))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(users))
 }
 
 export const participations = [
-    {providerId: 1, activityId: 1, status: 'accepté'},
-    {providerId: 1, activityId: 2, status: 'refusée'},
-    {providerId: 3, activityId: 3, status: 'en attente'},
+    { id: 1, providerId: 1, locationId: 2, start: null, end: null },
+    { id: 2, providerId: 3, locationId: 1, start: '2026-12-12T14:00', end: '2026-12-12T15:00' }
 ]

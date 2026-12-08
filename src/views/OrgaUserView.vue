@@ -1,13 +1,34 @@
 <script setup>
+import { onMounted, ref } from "vue";
 import UserService from "../services/user.service.js"
-import {ref} from "vue";
+import { userRoles } from "../constants/data-constants.js";
+import { isErrorResponse } from "../utils/response.js";
 
-const utilisateurs = UserService.getUsersFromLocalSource().data
-function bannir(id) {
-  UserService.RemoveUserAccountFromLocalSource(id)
-  fermerPopup()
-}
+const utilisateurs = ref([])
+const erreur = ref('')
 const userselected = ref(null)
+
+async function chargerUtilisateurs() {
+  const result = await UserService.getUsers()
+  if (isErrorResponse(result)) {
+    erreur.value = result.data
+    return
+  }
+  utilisateurs.value = result.data.filter(u => u.role !== userRoles.ORGANIZER)
+}
+
+onMounted(chargerUtilisateurs)
+
+async function bannir(id) {
+  erreur.value = ''
+  const result = await UserService.removeUserAccount(id)
+  if (isErrorResponse(result)) {
+    erreur.value = result.data
+  }
+  fermerPopup()
+  await chargerUtilisateurs()
+}
+
 function ouvrirPopup(id) {
   userselected.value = id
 }
@@ -15,35 +36,33 @@ function ouvrirPopup(id) {
 function fermerPopup() {
   userselected.value = null
 }
-
-
 </script>
 
 <template>
   <section>
-    <h2>utilisateurs</h2>
-    <p v-if="!utilisateurs.length">Aucun utilisateurs pour le moment.</p>
+    <h2>Utilisateurs</h2>
+    <p v-if="erreur" style="color: red">{{ erreur }}</p>
+    <p v-if="!utilisateurs.length">Aucun utilisateur pour le moment.</p>
     <article v-for="p in utilisateurs" :key="p.id">
-      <article v-if="p.role !== 'orga'">
       <h3>Login : {{ p.login }} <small>id : ({{ p.id }})</small></h3>
-      <p> Role : {{ p.role }}</p>
+      <p>Rôle : {{ p.role }}</p>
       <p>{{ p.email }}</p>
       <div class="actions">
-        <button class="btn accepter" @click="ouvrirPopup(p.id)">bannir l'utilsateur</button>
+        <button class="btn accepter" @click="ouvrirPopup(p.id)">Bannir l'utilisateur</button>
       </div>
-        <div v-if="userselected === p.id" class="overlay">
-          <div class="popup">
-            <span>êtes vous sur de vouloir bannir cet utilisateur ? </span>
-            <div class="actions">
-              <button class="btn accepter" @click="bannir(p.id)">bannir l'utilsateur</button>
-              <button class="btn accepter" @click="fermerPopup">Annuler</button>
-            </div>
+      <div v-if="userselected === p.id" class="overlay">
+        <div class="popup">
+          <span>Êtes-vous sûr de vouloir bannir cet utilisateur ?</span>
+          <div class="actions">
+            <button class="btn accepter" @click="bannir(p.id)">Bannir l'utilisateur</button>
+            <button class="btn accepter" @click="fermerPopup">Annuler</button>
           </div>
-          </div>
-      </article>
+        </div>
+      </div>
     </article>
   </section>
 </template>
+
 <style>
 section {
   display : flex;

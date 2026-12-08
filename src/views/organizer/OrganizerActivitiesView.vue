@@ -3,10 +3,10 @@
 import {onMounted} from 'vue'
 import { storeToRefs } from 'pinia'
 
-import {useActivitiesStore} from "../../store/activities.store.js"
+import {useActivityStore} from "../../store/activity.store.js"
 
 
-const activityStore = useActivitiesStore();
+const activityStore = useActivityStore();
 const { activities, errors } = storeToRefs(activityStore);
 onMounted(() => activityStore.loadActivities())
 

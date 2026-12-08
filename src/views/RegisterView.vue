@@ -1,30 +1,25 @@
 <template>
   <div class="login-card">
     <h2>Enregistrement</h2>
-    <p>Veuillez vous enregistrer en tant que utilisateur </p>
+    <p>Veuillez vous enregistrer en tant qu'utilisateur</p>
 
     <p v-if="erreur" style="color: red; font-size: 13px;">{{ erreur }}</p>
 
-    <label>Définissez votre login
-      <input type="text" v-model="login">
-    </label>
-    <label>Définissez votre mot de passe
-      <input type="password" v-model="password">
-    </label>
-    <label>confirmer votre mot de passe
-      <input type="password" v-model="confirmpassword">
-    </label>
-    <label>Définissez votre email
-      <input type="email" v-model="email">
-    </label>
-<!--    <label>-->
-<!--      <select v-model="role">-->
-<!--        <option value="user" selected>utilisateur enregistrer</option>-->
-<!--        <option value="presta">prestataire</option>-->
-<!--        <option value="orga">organisateur</option>-->
-<!--      </select>-->
-<!--    </label>-->
-    <input type="button" value="Confirmer" @click="enregistrer">
+    <form @submit.prevent="enregistrer">
+      <label>Définissez votre login
+        <input type="text" v-model="login" autocomplete="username">
+      </label>
+      <label>Définissez votre mot de passe
+        <input type="password" v-model="password" autocomplete="new-password">
+      </label>
+      <label>Confirmez votre mot de passe
+        <input type="password" v-model="confirmpassword" autocomplete="new-password">
+      </label>
+      <label>Définissez votre email
+        <input type="email" v-model="email" autocomplete="email">
+      </label>
+      <button type="submit">Confirmer</button>
+    </form>
   </div>
 </template>
 
@@ -33,67 +28,34 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import UserService from "../services/user.service.js";
+import { isErrorResponse } from "../utils/response.js";
 
 const login = ref('')
 const password = ref('')
-const email = ref('')
-const role = 'user'
 const confirmpassword = ref('')
+const email = ref('')
 const erreur = ref('')
 const router = useRouter()
 
-// pour info les nouveaux login sont supprimé quand on redemarre le serveur il faudrait regler cela pour la partie sql
-// c0est regler avant le sql
-
 async function enregistrer() {
+  erreur.value = ''
+
+  if (login.value === "" || password.value === "" || email.value === "") {
+    erreur.value = "Le login, le mot de passe et l'email sont obligatoires"
+    return;
+  }
   if (password.value !== confirmpassword.value) {
-    erreur.value = "les 2 mots de passe doivent être identiques"
-    return;
-  }
-  if(login.value === "" || password.value === "" || email.value === "") {
-    erreur.value = "le login, le mot de passe et l'email sont obligatoires"
+    erreur.value = "Les deux mots de passe doivent être identiques"
     return;
   }
 
-  const result = UserService.checkUserFromLocalSource(login.value, password.value, email.value, role);
-  if (result.error!==0 ) { // || result.status==200
-    erreur.value= result.data ;
+  const result = await UserService.register({ login: login.value, password: password.value, email: email.value });
+  if (isErrorResponse(result)) {
+    erreur.value = result.data;
     return;
   }
 
-  //const user = result.datas;
-  //localStorage.setItem('user', JSON.stringify({id: user.id, login: user.login, role: user.role}))
-
-  /*
-  if (user.role === "presta") {
-    router.push('/presta')
-  }
-  else {
-    router.push('/orga')
-  }
- */
-
-  // Pour apres login api
-
-  // try {
-  //   const res = await fetch('http://localhost:3000/api/login', {
-  //     method: 'POST',
-  //     headers: { 'Content-Type': 'application/json' },
-  //     body: JSON.stringify({ login: login.value, password: password.value })
-  //   })
-
-  //   const data = await res.json()
-
-  //   if (!res.ok) {
-  //     erreur.value = data.message
-  //     return
-  //   }
-
-  //   localStorage.setItem('user', JSON.stringify(data.user))
-  //   router.push('/presta')
-  // } catch (e) {
-  //   erreur.value = 'Erreur de connexion au serveur'
-  // }
+  router.push('/login')
 }
 </script>
 

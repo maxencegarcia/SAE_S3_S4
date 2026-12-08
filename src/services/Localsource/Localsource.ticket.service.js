@@ -1,6 +1,7 @@
 import { users } from '../../data/users.js'
 import { billets, panier, commandes, mailsEnvoyes } from '../../data/tickets.js'
 import { okResponse, errorResponse } from '../../utils/response.js'
+import { userRoles } from '../../constants/data-constants.js'
 
 function getUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
@@ -66,10 +67,10 @@ function getCartTotal() {
 // email of the connected user, null if nobody (or not a simple user) is connected
 function getBuyerEmail() {
     const user = getUser()
-    if (user?.role !== 'user') return null
+    if (user?.role !== userRoles.USER) return null
 
     // ids are not unique between roles, so the role is checked too
-    const compte = users.find(u => String(u.id) === String(user.id) && u.role === 'user')
+    const compte = users.find(u => String(u.id) === String(user.id) && u.role === userRoles.USER)
     // old saved accounts may use the key "mail" instead of "email"
     return compte ? (compte.email || compte.mail || null) : null
 }
