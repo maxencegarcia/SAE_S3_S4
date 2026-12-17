@@ -9,8 +9,11 @@ function getBilletsFromLocalSource() {
 function addToCartFromLocalSource(idBillet) {
     return Localsource.addToCart(idBillet)
 }
-function removeFromCartFromLocalSource(idBillet) {
-    return Localsource.removeFromCart(idBillet)
+function removeOneFromCartFromLocalSource(idBillet) {
+    return Localsource.removeOneFromCart(idBillet)
+}
+function clearCartFromLocalSource() {
+    return Localsource.clearCart()
 }
 function getCartLinesFromLocalSource() {
     return Localsource.getCartLines()
@@ -29,7 +32,7 @@ function checkoutFromLocalSource(data) {
 }
 
 export default {
-    getBilletsFromLocalSource, addToCartFromLocalSource, removeFromCartFromLocalSource,
+    getBilletsFromLocalSource, addToCartFromLocalSource, removeOneFromCartFromLocalSource, clearCartFromLocalSource,
     getCartLinesFromLocalSource, getCartCountFromLocalSource, getCartTotalFromLocalSource,
     getBuyerEmailFromLocalSource, checkoutFromLocalSource
 }

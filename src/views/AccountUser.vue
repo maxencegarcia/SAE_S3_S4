@@ -71,8 +71,8 @@ async function supprimerCompte() {
   deconnexion() // sinon il ne se déconnecte pas automatiquement
 }
 
-function deconnexion() {
-  localStorage.removeItem('user')
+async function deconnexion() {
+  await UserService.logout()
   router.push('/')
 }
 

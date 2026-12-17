@@ -54,10 +54,16 @@ async function payer() {
       <h2>Votre panier</h2>
       <ul class="lignes">
         <li v-for="ligne in lignes" :key="ligne.id">
-          <span>{{ ligne.nom }} × {{ ligne.quantite }}</span>
-          <span>{{ ligne.total }} €</span>
-          <button type="button" class="retirer"
-                  @click="TicketService.removeFromCartFromLocalSource(ligne.id)">Retirer</button>
+          <span class="nom">{{ ligne.nom }}</span>
+          <!-- the line total and the order total update by themselves (computed) -->
+          <div class="quantite">
+            <button type="button" class="bouton-quantite moins" aria-label="Retirer un billet"
+                    @click="TicketService.removeOneFromCartFromLocalSource(ligne.id)">−</button>
+            <span>{{ ligne.quantite }}</span>
+            <button type="button" class="bouton-quantite plus" aria-label="Ajouter un billet"
+                    @click="TicketService.addToCartFromLocalSource(ligne.id)">+</button>
+          </div>
+          <span class="prix">{{ ligne.total }} €</span>
         </li>
       </ul>
       <p class="total">Total : {{ total }} €</p>
@@ -122,8 +128,52 @@ async function payer() {
   gap: 1rem;
 }
 
-.lignes li span:first-child {
+.nom {
   flex: 1;
+}
+
+.prix {
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+.quantite {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.quantite span {
+  min-width: 1.2rem; /* same width for every digit so the buttons stay aligned */
+  text-align: center;
+}
+
+.bouton-quantite {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.plus {
+  background: #2f9e44;
+}
+
+.plus:hover {
+  background: #237a34;
+}
+
+.moins {
+  background: #d63031;
+}
+
+.moins:hover {
+  background: #ab2425;
 }
 
 .total {
@@ -186,8 +236,7 @@ input {
   white-space: pre-wrap;
 }
 
-.payer,
-.retirer {
+.payer {
   padding: 9px 16px;
   background: #534ab7;
   color: #ffffff;
@@ -196,12 +245,6 @@ input {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-}
-
-.retirer {
-  background: #888780;
-  padding: 5px 10px;
-  font-size: 12px;
 }
 
 .payer:hover {
