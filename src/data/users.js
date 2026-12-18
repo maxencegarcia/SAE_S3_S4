@@ -17,6 +17,9 @@ export const users = [
     {id: 10, login: 'lea', password: 'lea123', role: userRoles.USER, email: 'lea@mail.com', status: userStatus.REGISTERED}
 ]
 
+// Adresses email bannies (en minuscules) : elles ne peuvent ni se connecter ni se réinscrire
+export const bannedEmails = []
+
 export const participations = [
     { id: 1, providerId: 3, locationId: 2, start: null, end: null },
     { id: 2, providerId: 4, locationId: 3, start: null, end: null },

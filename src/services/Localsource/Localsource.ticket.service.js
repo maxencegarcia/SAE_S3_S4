@@ -7,7 +7,7 @@ import {
 } from '../../data/tickets.js'
 import LocalsourceUserService from './Localsource.user.service.js'
 import { okResponse, errorResponse } from '../../utils/response.js'
-import { userRoles } from '../../constants/data-constants.js'
+import { userRoles, userStatus } from '../../constants/data-constants.js'
 import { load_from_local_storage, save_to_local_storage, storageKeys } from '../../utils/storage.js'
 
 // the tickets for sale are never modified, a plain copy is enough
@@ -116,6 +116,7 @@ function getBuyerEmail() {
     // ids are not unique between roles, so the role is checked too
     const compte = LocalsourceUserService.getUserById(user.id)
     if (compte?.role !== userRoles.USER) return null
+    if (compte.status === userStatus.BANNED) return null
     // old saved accounts may use the key "mail" instead of "email"
     return compte.email || compte.mail || null
 }

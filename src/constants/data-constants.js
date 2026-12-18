@@ -7,6 +7,7 @@ export const userRoles = Object.freeze({
 export const userStatus = Object.freeze({
     REGISTERED : "registered",
     PENDING : "pending",
+    BANNED : "banned",
 });
 
 export const participationRequestStatus = Object.freeze({

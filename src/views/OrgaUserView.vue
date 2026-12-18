@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import UserService from "../services/user.service.js"
-import { userRoles } from "../constants/data-constants.js";
+import { userRoles, userStatus } from "../constants/data-constants.js";
 import { isErrorResponse } from "../utils/response.js";
 
 const utilisateurs = ref([])
@@ -21,11 +21,20 @@ onMounted(chargerUtilisateurs)
 
 async function bannir(id) {
   erreur.value = ''
-  const result = await UserService.removeUserAccount(id)
+  const result = await UserService.banUser(id)
   if (isErrorResponse(result)) {
     erreur.value = result.data
   }
   fermerPopup()
+  await chargerUtilisateurs()
+}
+
+async function debannir(id) {
+  erreur.value = ''
+  const result = await UserService.unbanUser(id)
+  if (isErrorResponse(result)) {
+    erreur.value = result.data
+  }
   await chargerUtilisateurs()
 }
 
@@ -47,12 +56,14 @@ function fermerPopup() {
       <h3>Login : {{ p.login }} <small>id : ({{ p.id }})</small></h3>
       <p>Rôle : {{ p.role }}</p>
       <p>{{ p.email }}</p>
+      <p v-if="p.status === userStatus.BANNED" style="color: red">Compte banni</p>
       <div class="actions">
-        <button class="btn accepter" @click="ouvrirPopup(p.id)">Bannir l'utilisateur</button>
+        <button v-if="p.status !== userStatus.BANNED" class="btn accepter" @click="ouvrirPopup(p.id)">Bannir l'utilisateur</button>
+        <button v-else class="btn accepter" @click="debannir(p.id)">Débannir l'utilisateur</button>
       </div>
       <div v-if="userselected === p.id" class="overlay">
         <div class="popup">
-          <span>Êtes-vous sûr de vouloir bannir cet utilisateur ?</span>
+          <span>Êtes-vous sûr de vouloir bannir cet utilisateur ? Son email ne pourra plus se connecter ni se réinscrire.</span>
           <div class="actions">
             <button class="btn accepter" @click="bannir(p.id)">Bannir l'utilisateur</button>
             <button class="btn accepter" @click="fermerPopup">Annuler</button>
@@ -117,7 +128,3 @@ h2, p {
   z-index: 1000;
 }
 </style>
-
-
-
-

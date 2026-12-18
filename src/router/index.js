@@ -24,6 +24,7 @@ import OrganizerParticipationRequestDetails from '../views/organizer/OrganizerPa
 import OrganizerParticipationRequestReject from '../views/organizer/OrganizerParticipationRequestReject.vue'
 
 import { userRoles } from '../constants/data-constants.js'
+import UserService from '../services/user.service.js'
 
 
 const router = createRouter({
@@ -144,8 +145,10 @@ const router = createRouter({
     ]
 })
 
-router.beforeEach((to) => {
-    const user = JSON.parse(localStorage.getItem('user') || 'null')
+router.beforeEach(async (to) => {
+    // getCurrentUser coupe la session si le compte a été banni entre-temps
+    // (il renvoie la session brute ou null, pas un okResponse)
+    const user = await UserService.getCurrentUser()
 
     if (to.path.startsWith('/prestataire') && user?.role !== userRoles.PROVIDER) {
         return '/login'

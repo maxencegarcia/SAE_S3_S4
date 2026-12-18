@@ -1,10 +1,29 @@
-import { users as dataUsers } from "../../data/users.js";
+import { users as dataUsers, bannedEmails as dataBannedEmails } from "../../data/users.js";
 import { userRoles, userStatus } from "../../constants/data-constants.js";
 import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
 import { load_from_local_storage, save_to_local_storage, storageKeys } from "../../utils/storage.js";
 
 
 const users = load_from_local_storage(storageKeys.USERS, dataUsers);
+const bannedEmails = load_from_local_storage(storageKeys.BANNED_EMAILS, dataBannedEmails);
+
+function saveBannedEmails() {
+    save_to_local_storage(storageKeys.BANNED_EMAILS, bannedEmails);
+}
+
+// Comparaison insensible à la casse et aux espaces pour qu'on ne contourne pas le ban avec "Mail@X.com"
+function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+}
+
+function isEmailBanned(email) {
+    return bannedEmails.includes(normalizeEmail(email));
+}
+
+// Un compte est banni si son statut l'indique OU si son email est dans la liste
+function isUserBanned(user) {
+    return user.status === userStatus.BANNED || isEmailBanned(user.email);
+}
 
 function saveUsers() {
     save_to_local_storage(storageKeys.USERS, users);
@@ -16,7 +35,17 @@ function nextUserId() {
 
 // Simule la lecture de la session par le serveur
 async function getCurrentUser() {
-    return JSON.parse(localStorage.getItem('user') || 'null')
+    const session = JSON.parse(localStorage.getItem('user') || 'null')
+    if (!session)
+        return null;
+
+    // Si l'utilisateur a été banni pendant qu'il était connecté, sa session est coupée
+    const account = users.find(u => String(u.id) === String(session.id) && u.role === session.role);
+    if (account && isUserBanned(account)) {
+        localStorage.removeItem('user')
+        return null;
+    }
+    return session;
 }
 
 async function requireRole(role) {
@@ -39,6 +68,9 @@ async function login(login, password) {
 
     if (!user || user.password !== password)
         return errorResponse(401, 'Login ou mot de passe incorrect');
+
+    if (isUserBanned(user))
+        return errorResponse(403, 'Ce compte a été banni');
 
     const session = { id: user.id, login: user.login, role: user.role, sessionId: crypto.randomUUID() };
     return okResponse(session);
@@ -74,6 +106,9 @@ function createUser({ login, password, email, role, status }) {
 
     if (!Object.values(userStatus).includes(status))
         return errorResponse(400, 'Statut invalide');
+
+    if (isEmailBanned(email))
+        return errorResponse(403, 'Cette adresse email est bannie');
 
     if (users.some(u => u.login === login || u.email === email))
         return errorResponse(409, 'Ce login ou cet email est déjà utilisé');
@@ -117,6 +152,8 @@ async function modifyAccount(id, { login, password, email }) {
     if (!user)
         return errorResponse(404, "Utilisateur inexistant");
 
+    if (email && isEmailBanned(email))
+        return errorResponse(403, 'Cette adresse email est bannie');
     if (login && users.some(u => u.login === login && u.id !== user.id))
         return errorResponse(409, 'Ce login est déjà utilisé');
     if (email && users.some(u => u.email === email && u.id !== user.id))
@@ -131,6 +168,57 @@ async function modifyAccount(id, { login, password, email }) {
 }
 
 
+// Bannir : le compte est conservé (statut "banned") et son email est ajouté à la liste noire.
+// Le compte reste donc en base, ce qui permet de le débannir.
+async function banUser(id) {
+    const authorization = await requireRole(userRoles.ORGANIZER);
+    if (isErrorResponse(authorization))
+        return authorization;
+
+    const user = users.find(u => String(u.id) === String(id));
+    if (!user)
+        return errorResponse(404, "Utilisateur inexistant");
+    if (user.role === userRoles.ORGANIZER)
+        return errorResponse(403, "Un organisateur ne peut pas être banni");
+    if (user.status === userStatus.BANNED)
+        return errorResponse(409, "Cet utilisateur est déjà banni");
+
+    user.statusBeforeBan = user.status;
+    user.status = userStatus.BANNED;
+    const email = normalizeEmail(user.email);
+    if (!bannedEmails.includes(email))
+        bannedEmails.push(email);
+
+    saveUsers();
+    saveBannedEmails();
+    return okResponse({ id: user.id, status: user.status });
+}
+
+// Débannir : le statut d'avant le ban est restauré et l'email sort de la liste noire
+async function unbanUser(id) {
+    const authorization = await requireRole(userRoles.ORGANIZER);
+    if (isErrorResponse(authorization))
+        return authorization;
+
+    const user = users.find(u => String(u.id) === String(id));
+    if (!user)
+        return errorResponse(404, "Utilisateur inexistant");
+    if (!isUserBanned(user))
+        return errorResponse(409, "Cet utilisateur n'est pas banni");
+
+    user.status = user.statusBeforeBan || userStatus.REGISTERED;
+    delete user.statusBeforeBan;
+
+    const index = bannedEmails.indexOf(normalizeEmail(user.email));
+    if (index !== -1)
+        bannedEmails.splice(index, 1);
+
+    saveUsers();
+    saveBannedEmails();
+    return okResponse({ id: user.id, status: user.status });
+}
+
 export default {
-    getCurrentUser, requireRole, login, logout, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount
+    getCurrentUser, requireRole, login, logout, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount,
+    banUser, unbanUser
 }
