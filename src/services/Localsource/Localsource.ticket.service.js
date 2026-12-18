@@ -69,8 +69,21 @@ function addToCart(idBillet) {
     return okResponse(panier.value)
 }
 
-function removeFromCart(idBillet) {
-    panier.value = panier.value.filter(l => l.idBillet !== idBillet)
+// removes one unit of a ticket, and the whole line when no unit is left
+function removeOneFromCart(idBillet) {
+    const ligne = panier.value.find(l => l.idBillet === idBillet)
+    if (!ligne) return errorResponse(404, 'Billet introuvable dans le panier')
+
+    ligne.quantite--
+    if (ligne.quantite <= 0) {
+        panier.value = panier.value.filter(l => l.idBillet !== idBillet)
+    }
+    saveCart()
+    return okResponse(panier.value)
+}
+
+function clearCart() {
+    panier.value = []
     saveCart()
     return okResponse(panier.value)
 }
@@ -158,14 +171,13 @@ async function checkout({ email, carte }) {
     // the card is only checked, never stored
     commandes.push(commande)
     mailsEnvoyes.push(mail)
-    panier.value = []
     saveOrders()
     saveSentEmails()
-    saveCart()
+    clearCart()
 
     return okResponse({ commande, mail })
 }
 
 export default {
-    getBillets, addToCart, removeFromCart, getCartLines, getCartCount, getCartTotal, getBuyerEmail, checkout
+    getBillets, addToCart, removeOneFromCart, clearCart, getCartLines, getCartCount, getCartTotal, getBuyerEmail, checkout
 }

@@ -50,6 +50,12 @@ function getUserById(id) {
     return user ? { ...user } : null;
 }
 
+// simulates the end of the session on the server side
+async function logout() {
+    localStorage.removeItem('user')
+    return okResponse(null)
+}
+
 async function getUsers() {
     const authorization = await requireRole(userRoles.ORGANIZER);
     if (isErrorResponse(authorization))
@@ -126,5 +132,5 @@ async function modifyAccount(id, { login, password, email }) {
 
 
 export default {
-    getCurrentUser, requireRole, login, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount
+    getCurrentUser, requireRole, login, logout, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount
 }

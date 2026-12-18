@@ -1,5 +1,6 @@
 import LocalSource from "./Localsource/Localsource.user.service.js";
 import { errorResponse } from "../utils/response.js";
+import TicketService from "./ticket.service.js";
 
 // Les vues n'appellent que ce fichier : au S4, seules les fonctions *FromLocalSource
 // seront remplacées par des appels à l'API.
@@ -16,6 +17,14 @@ async function callService(serviceCall, errorMessage) {
 async function login(login, password) {
     return callService(() => LocalSource.login(login, password),
         "Erreur lors de la vérification du login et du mot de passe");
+}
+
+async function logout() {
+    const result = await callService(() => LocalSource.logout(),
+        "Erreur lors de la déconnexion");
+    // the cart lives in the browser (even with the api), so it is emptied here
+    TicketService.clearCartFromLocalSource();
+    return result;
 }
 
 async function register({ login, password, email }) {
@@ -39,5 +48,5 @@ async function modifyAccount(id, { login, password, email }) {
 }
 
 export default {
-    login, register, getUsers, removeUserAccount, modifyAccount
+    login, logout, register, getUsers, removeUserAccount, modifyAccount
 }

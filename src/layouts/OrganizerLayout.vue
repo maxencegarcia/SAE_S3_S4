@@ -68,10 +68,11 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
+import UserService from '../services/user.service.js'
 const router = useRouter()
 
-function deconnexion() {
-  localStorage.removeItem('user')
+async function deconnexion() {
+  await UserService.logout()
   router.push('/')
 }
 </script>

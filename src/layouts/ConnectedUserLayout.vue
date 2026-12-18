@@ -1,9 +1,10 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import CartButton from '../components/CartButton.vue'
+import UserService from '../services/user.service.js'
 const router = useRouter()
-function deconnexion() {
-  localStorage.removeItem('user')
+async function deconnexion() {
+  await UserService.logout()
   window.location.href = '/' // rechargement de la page sinon pb avec la methode précédante
 
 }
