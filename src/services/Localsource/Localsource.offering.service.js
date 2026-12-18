@@ -1,19 +1,33 @@
-import { locations } from '../../data/offerings.js'
-import {offerings as dataOfferings} from "../../data/offerings.js";
+import {offerings as dataOfferings, locations as dataLocations} from "../../data/offerings.js";
 import {participations as dataParticipation} from "../../data/users.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
 import {okResponse, errorResponse} from "../../utils/response.js";
 import {userRoles} from "../../constants/data-constants.js";
+import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
 
-let participations=[...dataParticipation]
-let offerings = [...dataOfferings]
+const participations = load_from_local_storage(storageKeys.PARTICIPATIONS, dataParticipation)
+const offerings = load_from_local_storage(storageKeys.OFFERINGS, dataOfferings)
+const locations = load_from_local_storage(storageKeys.LOCATIONS, dataLocations)
+
+// À appeler après chaque modification du tableau correspondant
+function saveParticipations() {
+    save_to_local_storage(storageKeys.PARTICIPATIONS, participations)
+}
+
+function saveOfferings() {
+    save_to_local_storage(storageKeys.OFFERINGS, offerings)
+}
+
+function saveLocations() {
+    save_to_local_storage(storageKeys.LOCATIONS, locations)
+}
 
 export async function getLocations() {
-    return okResponse(locations)
+    return okResponse(locations.map(l => ({ ...l })))
 }
 
 export async function getOfferings() {
-    return okResponse([...offerings]);
+    return okResponse(offerings.map(o => ({ ...o })));
 }
 
 export async function getProviderOfferings() {

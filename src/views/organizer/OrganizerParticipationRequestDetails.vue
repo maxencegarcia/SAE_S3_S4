@@ -25,6 +25,7 @@ async function accept() {
   error.value = ''
   const response = await ParticipationRequestService.acceptParticipationRequest(requestId)
   if (isErrorResponse(response)) {
+    console.log(response)
     error.value = response.data
     return
   }

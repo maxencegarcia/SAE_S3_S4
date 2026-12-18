@@ -6,11 +6,27 @@ import LocalsourceUserService from "./Localsource.user.service.js";
 import LocalSourceProviderService from "./LocalSource.provider.service.js";
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import {participationRequestStatus, userRoles} from "../../constants/data-constants.js";
+import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
 
-const participationRequests = [...dataParticipationRequests];
-const participationRejections = [...dataParticipationRejections];
+const participationRequests = load_from_local_storage(
+    storageKeys.PARTICIPATION_REQUESTS,
+    dataParticipationRequests
+);
+
+const participationRejections = load_from_local_storage(
+    storageKeys.PARTICIPATION_REJECTIONS,
+    dataParticipationRejections
+);
 
 let nextActivityRequestId = participationRequests.length+1;
+
+function saveParticipationRequests() {
+    save_to_local_storage(storageKeys.PARTICIPATION_REQUESTS, participationRequests);
+}
+
+function saveParticipationRejections() {
+    save_to_local_storage(storageKeys.PARTICIPATION_REJECTIONS, participationRejections);
+}
 
 async function checkOrganizer() {
     const response = await  LocalsourceUserService.requireRole(userRoles.ORGANIZER);
@@ -31,6 +47,7 @@ export async function proposeParticipationRequest({ login,  email, providerName,
         description,
         status: participationRequestStatus.PENDING
     });
+    saveParticipationRequests();
     return okResponse({ id });
 }
 
@@ -50,8 +67,10 @@ export async function rejectParticipationRequest(activityRequestId, message) {
 
     request.status=participationRequestStatus.REJECTED;
 
-    let rejection = {id : activityRequestId, message, rejectedAt : Date.now()};
+    let rejection = {activityRequestId, message, rejectedAt : Date.now()};
     participationRejections.push(rejection);
+    saveParticipationRequests();
+    saveParticipationRejections();
 
     return okResponse(rejection);
 }
@@ -72,6 +91,7 @@ export async function acceptParticipationRequest(id) {
         return creationResponse;
 
     participationRequests.splice(index, 1);
+    saveParticipationRequests();
 
     return okResponse({ id: request.id });
 }

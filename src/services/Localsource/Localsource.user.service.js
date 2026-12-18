@@ -1,7 +1,14 @@
-import { users, saveUsers } from "../../data/users.js";
+import { users as dataUsers } from "../../data/users.js";
 import { userRoles, userStatus } from "../../constants/data-constants.js";
 import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
+import { load_from_local_storage, save_to_local_storage, storageKeys } from "../../utils/storage.js";
 
+
+const users = load_from_local_storage(storageKeys.USERS, dataUsers);
+
+function saveUsers() {
+    save_to_local_storage(storageKeys.USERS, users);
+}
 
 function nextUserId() {
     return users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
@@ -35,6 +42,12 @@ async function login(login, password) {
 
     const session = { id: user.id, login: user.login, role: user.role, sessionId: crypto.randomUUID() };
     return okResponse(session);
+}
+
+// Fonction interne : utilisée par les autres services de la source locale
+function getUserById(id) {
+    const user = users.find(u => String(u.id) === String(id));
+    return user ? { ...user } : null;
 }
 
 async function getUsers() {
@@ -113,5 +126,5 @@ async function modifyAccount(id, { login, password, email }) {
 
 
 export default {
-    getCurrentUser, requireRole, login, getUsers, createUser, register, removeUserAccount, modifyAccount
+    getCurrentUser, requireRole, login, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount
 }

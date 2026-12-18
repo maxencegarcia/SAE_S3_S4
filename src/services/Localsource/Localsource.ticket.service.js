@@ -1,7 +1,36 @@
-import { users } from '../../data/users.js'
-import { billets, panier, commandes, mailsEnvoyes } from '../../data/tickets.js'
+import { ref } from 'vue'
+import {
+    billets as dataBillets,
+    panier as dataPanier,
+    commandes as dataCommandes,
+    mailsEnvoyes as dataMailsEnvoyes
+} from '../../data/tickets.js'
+import LocalsourceUserService from './Localsource.user.service.js'
 import { okResponse, errorResponse } from '../../utils/response.js'
 import { userRoles } from '../../constants/data-constants.js'
+import { load_from_local_storage, save_to_local_storage, storageKeys } from '../../utils/storage.js'
+
+// the tickets for sale are never modified, a plain copy is enough
+const billets = structuredClone(dataBillets)
+
+// working copies: local storage if it exists, otherwise a copy of the base data
+// the cart stays a ref so that the cart counter (CartButton) is reactive
+const panier = ref(load_from_local_storage(storageKeys.CART, dataPanier))
+const commandes = load_from_local_storage(storageKeys.ORDERS, dataCommandes)
+const mailsEnvoyes = load_from_local_storage(storageKeys.SENT_EMAILS, dataMailsEnvoyes)
+
+// to call after each modification
+function saveCart() {
+    save_to_local_storage(storageKeys.CART, panier.value)
+}
+
+function saveOrders() {
+    save_to_local_storage(storageKeys.ORDERS, commandes)
+}
+
+function saveSentEmails() {
+    save_to_local_storage(storageKeys.SENT_EMAILS, mailsEnvoyes)
+}
 
 function getUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
@@ -22,7 +51,7 @@ const NOM_EVENEMENT = 'Game Award Édition 2026'
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function getBillets() {
-    return okResponse(billets)
+    return okResponse(billets.map(b => ({ ...b })))
 }
 
 // ---------- cart ----------
@@ -36,11 +65,13 @@ function addToCart(idBillet) {
     } else {
         panier.value.push({ idBillet, quantite: 1 })
     }
+    saveCart()
     return okResponse(panier.value)
 }
 
 function removeFromCart(idBillet) {
     panier.value = panier.value.filter(l => l.idBillet !== idBillet)
+    saveCart()
     return okResponse(panier.value)
 }
 
@@ -70,9 +101,10 @@ function getBuyerEmail() {
     if (user?.role !== userRoles.USER) return null
 
     // ids are not unique between roles, so the role is checked too
-    const compte = users.find(u => String(u.id) === String(user.id) && u.role === userRoles.USER)
+    const compte = LocalsourceUserService.getUserById(user.id)
+    if (compte?.role !== userRoles.USER) return null
     // old saved accounts may use the key "mail" instead of "email"
-    return compte ? (compte.email || compte.mail || null) : null
+    return compte.email || compte.mail || null
 }
 
 // returns an error message, or null if the card looks valid
@@ -124,9 +156,12 @@ async function checkout({ email, carte }) {
     const commande = { id: Date.now(), email: destinataire, tickets, total: getCartTotal(), date: mail.sentAt }
 
     // the card is only checked, never stored
-    commandes.value.push(commande)
-    mailsEnvoyes.value.push(mail)
+    commandes.push(commande)
+    mailsEnvoyes.push(mail)
     panier.value = []
+    saveOrders()
+    saveSentEmails()
+    saveCart()
 
     return okResponse({ commande, mail })
 }

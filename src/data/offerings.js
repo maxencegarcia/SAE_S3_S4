@@ -1,13 +1,6 @@
 import {offeringType} from "../constants/data-constants.js";
 
-export const services = [
-    'Livre d\'or',
-    'Réservation de place',
-    'Planning de passage',
-    'Vente de goodies'
-]
-
-export const locations = [
+export const locations =  [
     { id: 1, name: 'Scène principale' },
     { id: 2, name: 'Stand A' },
     { id: 3, name: 'Stand B' },
