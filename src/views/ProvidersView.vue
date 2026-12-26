@@ -2,6 +2,10 @@
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useProviderStore } from '../store/provider.store.js'
+import {useRoute, useRouter} from "vue-router";
+
+const route = useRoute()
+const router = useRouter()
 
 const providerStore = useProviderStore()
 const { providers } = storeToRefs(providerStore)
@@ -18,10 +22,11 @@ onMounted(async () => {
     <p v-if="!providers.length" class="text-muted fst-italic">Aucun prestataire pour le moment.</p>
 
     <ul class="providers-container">
-      <li v-for="provider in providers" :key="provider.id" class="provider-card bg-light">
+      <li v-for="provider in providers" :key="provider.userId" class="provider-card bg-light">
         <div class="d-flex flex-column">
           <h3>{{ provider.name }} </h3>
           <div v-html="provider.presentation"></div>
+          <router-link class="btn btn-info" :to="`/prestations/prestataire/${provider.userId}`">Acceder a ce prestataire</router-link>
         </div>
       </li>
     </ul>

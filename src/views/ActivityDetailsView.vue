@@ -29,7 +29,8 @@ const activity = computed(() => activitiesStore.activities.find( a => a.id === N
     <h1> {{activity["name"]}} </h1>
     <h3> {{activity["description"]}}</h3>
     <h3>{{activity["startDate"]}} - {{activity["endDate"]}}</h3>
-    <router-link class="btn btn-info" to="/prestations">retour</router-link>
+    <router-link class="btn btn-info" :to="`/prestations/prestataire/${activity.userId}`">retour</router-link>
+
   </div>
 
 
