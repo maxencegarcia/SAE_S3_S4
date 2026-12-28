@@ -4,6 +4,7 @@ import LocalsourceUserService from "./Localsource.user.service.js";
 import {okResponse, errorResponse} from "../../utils/response.js";
 import {userRoles} from "../../constants/data-constants.js";
 import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
+import {computed} from "vue";
 
 const participations = load_from_local_storage(storageKeys.PARTICIPATIONS, dataParticipation)
 const offerings = load_from_local_storage(storageKeys.OFFERINGS, dataOfferings)
@@ -41,9 +42,18 @@ export async function getProviderOfferings() {
 
     return okResponse(providerOfferings);
 }
+export async function modifyOferringServices(id, listeIdsServices) {
+    const newofferings = offerings.find(a => a.id === id);
+    if (!newofferings)
+        return errorResponse(404, 'offre pas trouvé');
+    newofferings.serviceIds = listeIdsServices;
+    saveOfferings();
+    return okResponse({...newofferings});
+}
 
 export default {
     getLocations,
     getOfferings,
-    getProviderOfferings
+    getProviderOfferings,
+    modifyOferringServices
 }

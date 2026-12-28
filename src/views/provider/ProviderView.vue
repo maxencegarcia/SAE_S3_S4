@@ -1,127 +1,60 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import {storeToRefs} from "pinia";
-import { getLocations } from '../../services/Localsource/Localsource.offering.service.js'
-import {useActivityStore} from "../../store/activity.store.js";
+import UserService from "../../services/user.service.js"
+import { useActivityStore } from "../../store/activity.store.js"
+import { storeToRefs } from "pinia"
+import {computed, onMounted, ref} from "vue";
 
-const activityStore = useActivityStore();
-const { providerActivities} = storeToRefs(activityStore)
-const emplacements = ref([])
-const error = ref('')
+
+const activityStore = useActivityStore()
+const { activities } = storeToRefs(activityStore)
+
+const currentUser = ref(null)
+const myOfferings = computed(() => activities.value.filter(a => a.userId === currentUser.value?.id))
 
 onMounted(async () => {
-  await activityStore.loadProviderActivities();
-  const resEmplacements = await getLocations()
-  if (!resEmplacements.error) emplacements.value = resEmplacements.data
+  currentUser.value = await UserService.getCurrentUser()
+  await activityStore.loadActivities()
 })
 
-function nomEmplacement(id) {
-  console.log(id, emplacements)
-  const e = emplacements.value.find(e => e.id === id)
-  return e ? e.name : 'inconnu'
-}
 </script>
-
 <template>
-  <div class="presta-page">
-    <div class="presta-header">
-      <h2>Page prestataire</h2>
-      <router-link to="/prestataire/demande-prestation"><input type="button" value="ajouter une prestation" class="btn-primary"></router-link>
+  <div class="d-flex flex-column align-self-start w-100">
+    <h1>Mes prestations</h1>
 
-    </div>
-    <p v-if="error" style="color: red">{{ error }}</p>
-    <p v-if="providerActivities.length === 0" class="presta-vide">
-      Vous ne participez à aucun événement pour le moment.
+    <p v-if="myOfferings.length === 0" class="text-muted fst-italic">
+      Vous ne proposez aucune prestation pour le moment.
     </p>
 
-    <ul v-else class="presta-liste">
-      <li v-for="activity in providerActivities" :key="activity.id" class="presta-carte">
-        <h3>{{ activity.name }}</h3>
-        <p class="presta-dates">
-          {{ activity.startDate }}<span v-if="activity.endDate !== activity.startDate"> → {{ activity.endDate }}</span>
-        </p>
-        <p>Créneau : {{ activity.timeSlot }}</p>
-        <p>Emplacement : {{ nomEmplacement(activity.locationId) }}</p>
-        <p>{{ activity.description }}</p>
-        <p>Statut : {{ activity.status }}</p>
+    <ul v-else class="offerings-liste">
+      <li v-for="offering in myOfferings" :key="offering.id" class="offering-carte">
+        <router-link :to="`/prestataire/prestation/${offering.id}`" class="offering-link">
+          <h3>{{ offering.name }}</h3>
+          <p>{{ offering.description }}</p>
+        </router-link>
       </li>
     </ul>
   </div>
 </template>
 
 <style scoped>
-.presta-page {
-  width: 100%;
-  max-width: 900px;
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.presta-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.presta-header h2 {
-  font-size: 20px;
-  font-weight: 500;
-  color: #2c2c2a;
-}
-
-.btn-primary {
-  padding: 9px 16px;
-  background: #534ab7;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  background: #3c3489;
-}
-
-.presta-liste {
+.offerings-liste {
   list-style: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 10px;
+  width: 100%;
 }
 
-.presta-carte {
-  background: #fff;
-  border: 0.5px solid #d3d1c7;
-  border-radius: 12px;
-  padding: 1.25rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.offering-carte {
+  border: 1px solid gray;
+  border-radius: 10px;
+  padding: 10px;
 }
 
-.presta-carte h3 {
-  font-size: 16px;
-  font-weight: 500;
-  color: #2c2c2a;
-}
-
-.presta-carte p {
-  font-size: 14px;
-  color: #5f5e5a;
-}
-
-.presta-dates {
-  font-size: 13px;
-  color: #888780;
-}
-
-.presta-vide {
-  font-size: 14px;
-  color: #888780;
+.offering-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
 }
 </style>
