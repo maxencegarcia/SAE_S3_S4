@@ -220,5 +220,5 @@ async function unbanUser(id) {
 
 export default {
     getCurrentUser, requireRole, login, logout, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount,
-    banUser, unbanUser
+    banUser, unbanUser, requireSelfOrOrganizer
 }

@@ -20,6 +20,7 @@ export const storageKeys = Object.freeze({
     ORDERS: 'commandes',
     SENT_EMAILS: 'mailsEnvoyes',
     SESSION: 'user',
+    PHYSICAL_VISITS: 'physicalVisits'
 });
 
 export function save_to_local_storage(key, value) {

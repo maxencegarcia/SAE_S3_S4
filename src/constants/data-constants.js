@@ -19,4 +19,5 @@ export const offeringType = Object.freeze({
     TIMESLOT: "timeSlot",
     SALE: "sale",
     GUESTBOOK: "guestBook",
+    PHYSICAL_VISITS_COUNT : "physicalVisitsCount"
 });
