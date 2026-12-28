@@ -24,10 +24,17 @@ async function getLocationsFromLocalSource() {
 async function getLocations() {
     return getLocationsFromLocalSource();
 }
+async  function modifyOfferingFromLocalSource(id, listeIdsServices) {
+    return LocalSource.modifyOferringServices(id, listeIdsServices);
+}
+async function modifyOffering(id, listeIdsServices) {
+    return modifyOfferingFromLocalSource(id, listeIdsServices);
+}
 
 
 export default {
     getOfferings,
     getProviderOfferings,
-    getLocations
+    getLocations,
+    modifyOffering
 };

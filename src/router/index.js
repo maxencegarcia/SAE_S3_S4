@@ -17,6 +17,7 @@ import OrgaUserView from '../views/OrgaUserView.vue'
 import ProviderView from '../views/provider/ProviderView.vue'
 import ParticipationPropositionView from '../views/provider/ParticipationPropositionView.vue'
 import EachProviderView from "../views/EachProviderView.vue";
+import ProviderOfferingServicesView from "../views/provider/ProviderOfferingServicesView.vue";
 
 import OrganizerView from '../views/organizer/OrganizerView.vue'
 import OrganizerActivitiesView from '../views/organizer/OrganizerActivitiesView.vue'
@@ -120,6 +121,13 @@ const router = createRouter({
             component: OrganizerLayout,
             children: [
                 { path: '', component: ProviderView }
+            ]
+        },
+        {
+            path: '/prestataire/prestation/:id',
+            component: OrganizerLayout,
+            children: [
+                { path: '', component: ProviderOfferingServicesView },
             ]
         },
         {
