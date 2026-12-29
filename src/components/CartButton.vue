@@ -31,3 +31,4 @@ const count = computed(() => TicketService.getCartCountFromLocalSource())
   text-align: center;
 }
 </style>
+

@@ -48,3 +48,4 @@ export function formatDateTime(date) {
 
     return `${formatDate(date)} ${formatTime(date)}`;
 }
+

@@ -4,3 +4,4 @@ function compareStringValue(var1, var2) {
 }
 
 export {compareStringValue}
+

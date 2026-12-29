@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import DefaultLayout from '../layouts/Defaultlayout.vue'
 import OrganizerLayout from '../layouts/OrganizerLayout.vue'
 import RoleLayout from '../layouts/RoleLayout.vue'
+import RoleBasedLayout from "../layouts/RoleBasedLayout.vue";
+import ProviderLayout from "../layouts/ProviderLayout.vue";
 
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
@@ -17,8 +19,8 @@ import OrgaUserView from '../views/OrgaUserView.vue'
 import ProviderView from '../views/provider/ProviderView.vue'
 import ParticipationPropositionView from '../views/provider/ParticipationPropositionView.vue'
 import EachProviderView from "../views/EachProviderView.vue";
-import ProviderOfferingServicesView from "../views/provider/ProviderOfferingServicesView.vue";
-import PhysicalVisitsView from '../views/PhysicalVisitsView.vue'
+import ProviderOfferingNeedView from "../views/provider/ProviderOfferingNeedView.vue";
+import OfferingView from "../views/OfferingView.vue";
 
 import OrganizerView from '../views/organizer/OrganizerView.vue'
 import OrganizerParticipationRequestsView from '../views/organizer/OrganizerParticipationRequestsVew.vue'
@@ -28,9 +30,6 @@ import OrganizerParticipationRequestReject from '../views/organizer/OrganizerPar
 import { userRoles } from '../constants/data-constants.js'
 import UserService from '../services/user.service.js'
 import {isErrorResponse} from "../utils/response.js";
-import RoleBasedLayout from "../layouts/RoleBasedLayout.vue";
-import ProviderLayout from "../layouts/ProviderLayout.vue";
-import OfferingView from "../views/OfferingView.vue";
 
 
 const router = createRouter({
@@ -124,7 +123,7 @@ const router = createRouter({
             path: '/prestataire/prestation/:id',
             component: OrganizerLayout,
             children: [
-                { path: '', component: ProviderOfferingServicesView },
+                { path: '', component: ProviderOfferingNeedView },
             ]
         },
         {
@@ -166,8 +165,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-    // getCurrentUser coupe la session si le compte a été banni entre-temps
-    // (il renvoie la session brute ou null, pas un okResponse)
+    // getCurrentUser renvoie un okResponse/errorResponse (session coupée si le compte a été banni entre-temps)
     const response = await UserService.getCurrentUser()
     const user = isErrorResponse(response) ? null : response.data
 
@@ -185,3 +183,4 @@ router.beforeEach(async (to) => {
 })
 
 export default router
+

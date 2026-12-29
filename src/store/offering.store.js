@@ -34,8 +34,8 @@ export const useOfferingStore = defineStore('activities', () => {
         offerings.value = response.data;
         return true;
     }
-    async function modifyOfferingServices(id, listeIdsServices) {
-        const response = await offeringService.modifyOffering(id, listeIdsServices)
+    async function modifyOfferingNeeds(id, listeIdsNeeds) {
+        const response = await offeringService.modifyOffering(id, listeIdsNeeds)
         if (!treat(response)) {
             return false
         }
@@ -49,5 +49,9 @@ export const useOfferingStore = defineStore('activities', () => {
     }
 
     // exprort
+<<<<<<< HEAD:src/store/offering.store.js
     return {  offerings, loadOfferings, errors, reset, modifyOfferingServices}
+=======
+    return { activities,  loadActivities, errors, reset, modifyOfferingNeeds}
+>>>>>>> 64a56c5 (Rename services to needs):src/store/activity.store.js
 })

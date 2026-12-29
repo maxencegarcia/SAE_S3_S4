@@ -10,3 +10,4 @@ export const panier = []
 export const commandes = []
 // mails "sent" to buyers (the real sending will be done by the api)
 export const mailsEnvoyes = []
+

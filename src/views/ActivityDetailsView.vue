@@ -2,20 +2,20 @@
 
 
 import { useRoute, useRouter } from 'vue-router'
-import {useOfferingStore} from "../store/offering.store.js";
+import {useActivityStore} from "../store/activity.store.js";
 import {computed, onMounted} from "vue";
 
-const activitiesStore = useOfferingStore();
+const activitiesStore = useActivityStore();
 
 onMounted( () => {
-  activitiesStore.loadOfferings();
+  activitiesStore.loadActivities();
 })
 const route = useRoute()
 const router = useRouter()
 
 const id = route.params.id
 
-const activity = computed(() => activitiesStore.offerings.find(a => a.id === Number(id) ));
+const activity = computed(() => activitiesStore.activities.find( a => a.id === Number(id) ));
 
 
 
@@ -44,3 +44,4 @@ img {
   max-height: 1000px;
 }
 </style>
+

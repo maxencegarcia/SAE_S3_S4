@@ -1,22 +1,22 @@
 <script setup>
 import UserService from "../../services/user.service.js"
-import { useOfferingStore } from "../../store/offering.store.js"
+import { useActivityStore } from "../../store/activity.store.js"
 import { storeToRefs } from "pinia"
 import {computed, onMounted, ref} from "vue";
 import {offeringType} from "../../constants/data-constants.js";
 import {isErrorResponse} from "../../utils/response.js";
 
 
-const activityStore = useOfferingStore()
-const { offerings } = storeToRefs(activityStore)
+const activityStore = useActivityStore()
+const { activities } = storeToRefs(activityStore)
 
 const currentUser = ref(null)
-const myOfferings = computed(() => offerings.value.filter(a => a.userId === currentUser.value?.id))
+const myOfferings = computed(() => activities.value.filter(a => a.userId === currentUser.value?.id))
 
 onMounted(async () => {
   const response = await UserService.getCurrentUser()
   currentUser.value = isErrorResponse(response) ? null : response.data
-  await activityStore.loadOfferings()
+  await activityStore.loadActivities()
 })
 
 const offeringTypeRouteMap = {
@@ -26,10 +26,10 @@ const offeringTypeRouteMap = {
 </script>
 <template>
   <div class="d-flex flex-column align-self-start w-100">
-    <h1>Mes services</h1>
+    <h1>Mes prestations</h1>
 
     <p v-if="myOfferings.length === 0" class="text-muted fst-italic">
-      Vous n'offrez aucun service pour le moment.
+      Vous ne proposez aucune prestation pour le moment.
     </p>
 
     <ul v-else class="offerings-liste">
@@ -72,3 +72,4 @@ const offeringTypeRouteMap = {
   display: block;
 }
 </style>
+

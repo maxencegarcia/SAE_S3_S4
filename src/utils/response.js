@@ -9,3 +9,4 @@ export function errorResponse(status, message) {
 export function isErrorResponse(response) {
     return response.error!==0;
 }
+

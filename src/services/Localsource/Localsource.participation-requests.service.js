@@ -123,3 +123,4 @@ export default {
     getRejectedParticipationsRequests,
     getParticipationRequest
 };
+

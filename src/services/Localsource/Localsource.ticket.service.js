@@ -182,3 +182,4 @@ async function checkout({ email, carte }) {
 export default {
     getBillets, addToCart, removeOneFromCart, clearCart, getCartLines, getCartCount, getCartTotal, getBuyerEmail, checkout
 }
+

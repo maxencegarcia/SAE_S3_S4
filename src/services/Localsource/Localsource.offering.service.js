@@ -42,11 +42,11 @@ export async function getProviderOfferings() {
 
     return okResponse(providerOfferings);
 }
-export async function modifyOferringServices(id, listeIdsServices) {
+export async function modifyOferringNeeds(id, listeIdsNeeds) {
     const newofferings = offerings.find(a => a.id === id);
     if (!newofferings)
         return errorResponse(404, 'offre pas trouvé');
-    newofferings.serviceIds = listeIdsServices;
+    newofferings.needIds = listeIdsNeeds;
     saveOfferings();
     return okResponse({...newofferings});
 }
@@ -55,5 +55,6 @@ export default {
     getLocations,
     getOfferings,
     getProviderOfferings,
-    modifyOferringServices
+    modifyOferringNeeds
 }
+

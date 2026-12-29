@@ -44,3 +44,4 @@ export default {
     getProviders,
     createPendingProvider
 }
+

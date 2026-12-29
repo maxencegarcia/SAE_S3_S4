@@ -104,3 +104,4 @@ export default {
     createPhysicalVisit,
     getPhysicalVisits
 }
+

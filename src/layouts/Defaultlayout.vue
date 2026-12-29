@@ -81,3 +81,4 @@ import CartButton from '../components/CartButton.vue'
   display: none;
 }
 </style>
+

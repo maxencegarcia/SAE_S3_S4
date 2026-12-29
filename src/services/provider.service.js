@@ -17,3 +17,4 @@ async function getProviders() {
 export default {
     getProviders
 }
+

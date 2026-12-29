@@ -26,3 +26,4 @@ export const participations = [
     { id: 3, providerId: 5, locationId: 4, start: null, end: null },
     { id: 4, providerId: 7, locationId: 1, start: '2026-12-12T12:00', end: '2026-12-12T18:00' }
 ]
+

@@ -226,3 +226,4 @@ export default {
     getCurrentUser, requireRole, login, logout, getUsers, getUserById, createUser, register, removeUserAccount, modifyAccount,
     banUser, unbanUser, requireSelfOrOrganizer
 }
+

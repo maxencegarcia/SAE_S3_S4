@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
-import servicesService from "../services/services.service.js";
-export const useServiceStore = defineStore('service', () => {
+import needsService from "../services/need.service.js";
+export const useNeedStore = defineStore('service', () => {
 
     // 1. data
-    const services = ref([])
+    const needs = ref([])
     const errors = ref(null);
 
     // 2. functions
@@ -20,20 +20,21 @@ export const useServiceStore = defineStore('service', () => {
     }
 
     function reset() {
-        services.value=[];
+        needs.value=[];
         errors.value=null;
     }
 
     async function loadServices() {
-        let response = await servicesService.getServices();
+        let response = await needsService.getNeeds();
         if (!treat(response)) {
             return false;
         }
 
-        services.value = response.data;
+        needs.value = response.data;
         return true;
     }
 
     // exprort
-    return { services,  errors, loadServices,  reset}
+    return { needs,  errors, loadServices,  reset}
 })
+

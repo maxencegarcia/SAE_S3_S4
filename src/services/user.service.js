@@ -65,3 +65,4 @@ async function modifyAccount(id, { login, password, email }) {
 export default {
     login, logout, register, getUsers, removeUserAccount, modifyAccount, getCurrentUser, banUser, unbanUser
 }
+

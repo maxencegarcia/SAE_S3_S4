@@ -107,3 +107,4 @@ async function callAddVisits(number) {
     </table>
   </div>
 </template>
+

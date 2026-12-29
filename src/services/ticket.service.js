@@ -36,3 +36,4 @@ export default {
     getCartLinesFromLocalSource, getCartCountFromLocalSource, getCartTotalFromLocalSource,
     getBuyerEmailFromLocalSource, checkoutFromLocalSource
 }
+

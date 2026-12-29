@@ -29,3 +29,4 @@ const layout = computed(() => layouts[user.value?.role] ?? Defaultlayout)
 <template>
   <component :is="layout" />
 </template>
+
