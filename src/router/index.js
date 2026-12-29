@@ -29,6 +29,7 @@ import OrganizerParticipationRequestReject from '../views/organizer/OrganizerPar
 import { userRoles } from '../constants/data-constants.js'
 import UserService from '../services/user.service.js'
 import {isErrorResponse} from "../utils/response.js";
+import RoleBasedLayout from "../layouts/RoleBasedLayout.vue";
 
 
 const router = createRouter({
@@ -148,7 +149,7 @@ const router = createRouter({
         },
         {
             path: '/prestataires/:providerId/comptage',
-                component: RoleLayout,
+                component: RoleBasedLayout,
             children: [
             { path: '', name: 'physical-visits', component: PhysicalVisitsView, props: route => ({ providerId : Number(route.params.providerId) })}
         ]

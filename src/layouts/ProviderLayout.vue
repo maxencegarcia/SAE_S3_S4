@@ -3,7 +3,7 @@
     <ul class="customised-nav-bar">
       <li><router-link to="/prestataire">Accueil</router-link></li>
       <li><input type="search" placeholder="Rechercher…"></li>
-      <li><a href="#" @click.prevent="deconnexion">Disconect</a></li>
+      <li><a href="#" @click.prevent="deconnexion">Déconnexion</a></li>
     </ul>
 
     <main class="page-main">
