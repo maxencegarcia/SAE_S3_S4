@@ -3,7 +3,6 @@ import { userRoles, userStatus } from "../../constants/data-constants.js";
 import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
 import { load_from_local_storage, save_to_local_storage, storageKeys } from "../../utils/storage.js";
 
-
 const users = load_from_local_storage(storageKeys.USERS, dataUsers);
 const bannedEmails = load_from_local_storage(storageKeys.BANNED_EMAILS, dataBannedEmails);
 
@@ -37,30 +36,35 @@ function nextUserId() {
 async function getCurrentUser() {
     const session = JSON.parse(localStorage.getItem('user') || 'null')
     if (!session)
-        return null;
+        return errorResponse(401, "Non connecté");
 
-    // Si l'utilisateur a été banni pendant qu'il était connecté, sa session est coupée
+
     const account = users.find(u => String(u.id) === String(session.id) && u.role === session.role);
     if (account && isUserBanned(account)) {
         localStorage.removeItem('user')
-        return null;
+        return errorResponse(401, "Session expirée");
     }
-    return session;
+    return okResponse({ ...session });
 }
 
 async function requireRole(role) {
-    const user = await getCurrentUser();
+    const response = await getCurrentUser();
+    if (isErrorResponse(response)) {
+        return response;
+    }
+    const user = response.data;
     return user?.role === role ? okResponse(user) : errorResponse(403, "Accès refusé");
 }
 
 // L'utilisateur connecté peut agir sur son propre compte, l'organisateur sur tous
 async function requireSelfOrOrganizer(id) {
-    const user = await getCurrentUser();
-    if (!user)
-        return errorResponse(401, "Non connecté");
+    const response = await getCurrentUser();
+    if (isErrorResponse(response))
+        return response;
+    const user = response.data;
     if (user.role !== userRoles.ORGANIZER && String(user.id) !== String(id))
         return errorResponse(403, "Accès refusé");
-    return okResponse(user);
+    return response;
 }
 
 async function login(login, password) {

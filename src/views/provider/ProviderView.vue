@@ -4,6 +4,7 @@ import { useOfferingStore } from "../../store/offering.store.js"
 import { storeToRefs } from "pinia"
 import {computed, onMounted, ref} from "vue";
 import {offeringType} from "../../constants/data-constants.js";
+import {isErrorResponse} from "../../utils/response.js";
 
 
 const activityStore = useOfferingStore()
@@ -13,7 +14,8 @@ const currentUser = ref(null)
 const myOfferings = computed(() => offerings.value.filter(a => a.userId === currentUser.value?.id))
 
 onMounted(async () => {
-  currentUser.value = await UserService.getCurrentUser()
+  const response = await UserService.getCurrentUser()
+  currentUser.value = isErrorResponse(response) ? null : response.data
   await activityStore.loadOfferings()
 })
 

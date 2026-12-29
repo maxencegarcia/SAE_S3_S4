@@ -28,6 +28,7 @@ import OrganizerParticipationRequestReject from '../views/organizer/OrganizerPar
 
 import { userRoles } from '../constants/data-constants.js'
 import UserService from '../services/user.service.js'
+import {isErrorResponse} from "../utils/response.js";
 
 
 const router = createRouter({
@@ -172,7 +173,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
     // getCurrentUser coupe la session si le compte a été banni entre-temps
     // (il renvoie la session brute ou null, pas un okResponse)
-    const user = await UserService.getCurrentUser()
+    const response = await UserService.getCurrentUser()
+    const user = isErrorResponse(response) ? null : response.data
 
     if (to.path.startsWith('/prestataire') && user?.role !== userRoles.PROVIDER) {
         return '/login'
