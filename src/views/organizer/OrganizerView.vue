@@ -18,7 +18,7 @@ let user = ref(localStorage.getItem("user"))
 
 </template>
 
-<style>
+<style scoped>
   section {
     display : flex;
     flex-direction: column;

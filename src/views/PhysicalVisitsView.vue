@@ -1,76 +1,82 @@
 <script setup>
-
-import {ref, watch} from "vue"
-const props = defineProps({providerId : {type : Number, required : true}});
+import {computed, ref, watch} from "vue"
 import PhysicalVisitService from "../services/physical-visit.service.js";
 import {isErrorResponse} from "../utils/response.js";
 import UserService from "../services/user.service.js";
-import {userRoles} from "../constants/data-constants.js";
-import {formatDate, formatDateTime} from "../utils/date.js";
+import {offeringType, userRoles} from "../constants/data-constants.js";
+import {formatDateTime} from "../utils/date.js";
+
+const props = defineProps({
+  offering: {
+    type: Object,
+    required: true,
+    validator: o => Number.isInteger(o?.id) && o.type === offeringType.PHYSICAL_VISITS_COUNT
+  }
+});
+
 
 const physicalVisits = ref([])
 const loadError = ref(null);
 const createError = ref(null);
-const canAdd = ref(false)
+const isProviderConnected = ref(false)
 const visitNumber = ref(1);
+
+const backLink = computed(() =>
+    isProviderConnected.value ? '/prestataire' : `/prestations/prestataire/${props.offering.userId}`)
 
 async function computeCanAdd() {
   const response = await UserService.getCurrentUser();
   if (isErrorResponse(response)) {
-    canAdd.value = false;
+    isProviderConnected.value = false;
     return;
   }
 
   const user = response.data;
-  if (user.id !== props.providerId || user.role !== userRoles.PROVIDER) {
-    canAdd.value=false;
-    return;
-  }
-
-  canAdd.value=true;
+  isProviderConnected.value = user.role === userRoles.PROVIDER && user.id === props.offering.userId;
 }
 
 async function loadPhysicalVisits() {
-  const response = await PhysicalVisitService.getPhysicalVisits(props.providerId);
+  const response = await PhysicalVisitService.getPhysicalVisits(props.offering.id);
   if (isErrorResponse(response)) {
     loadError.value = response.data;
-    physicalVisits.value=[];
+    physicalVisits.value = [];
     return;
   }
 
   physicalVisits.value = response.data;
-  loadError.value=null;
+  loadError.value = null;
 }
 
-watch(() => props.providerId, async function() {
+watch(() => props.offering.id, async function () {
   await loadPhysicalVisits();
   await computeCanAdd();
-}, {immediate : true})
+}, {immediate: true})
 
 async function callAddVisits(number) {
   number = Number(number);
-  if (!Number.isInteger(number) || number<=0) {
+  if (!Number.isInteger(number) || number <= 0) {
     createError.value = "Vous devez saisir un nombre supérieur à 0";
     return;
   }
 
-  const response = await PhysicalVisitService.createPhysicalVisit(number);
+  const response = await PhysicalVisitService.createPhysicalVisit(props.offering.id, number);
   if (isErrorResponse(response)) {
-    createError.value=response.data;
+    createError.value = response.data;
     return;
   }
 
-  createError.value=null;
+  createError.value = null;
+  visitNumber.value = 1;
   await loadPhysicalVisits();
 }
-
 </script>
 
 <template>
   <div class="d-flex flex-column gap-3 w-100 align-self-start">
-    <h2>Visites au stand</h2>
+    <router-link :to="backLink" class="btn btn-info align-self-start">Retour</router-link>
+    <h2>{{ offering.name }}</h2>
 
-    <form v-if="canAdd && !loadError" class="d-flex flex-column gap-2"
+    <form v-if="isProviderConnected && !loadError" class="d-flex flex-column gap-2"
           @submit.prevent="callAddVisits(visitNumber)">
       <div class="d-flex gap-2 align-items-center">
         <label for="visit-number">Nombre de visiteurs</label>
@@ -94,28 +100,10 @@ async function callAddVisits(number) {
       </thead>
       <tbody>
       <tr v-for="visit in physicalVisits" :key="visit.id">
-        <td>{{ formatDateTime(visit.visitedAt) || "Erreur de conversion de date"}}</td>
+        <td>{{ formatDateTime(visit.visitedAt) || "Date invalide" }}</td>
         <td>{{ visit.number }}</td>
       </tr>
       </tbody>
     </table>
   </div>
 </template>
-
-<style scoped>
-.visits {
-  width: 100%;
-  max-width: 600px;
-  margin: 2rem auto;
-  text-align: left;
-}
-
-.visits table {
-  width: 100%;
-}
-
-.visits td:last-child,
-.visits th:last-child {
-  text-align: right;
-}
-</style>

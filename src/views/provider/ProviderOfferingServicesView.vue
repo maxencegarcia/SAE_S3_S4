@@ -8,7 +8,7 @@ import {useServiceStore} from "../../store/services.store.js";
 const route = useRoute()
 const activityStore = useOfferingStore()
 const serviceStore = useServiceStore()
-const { activities } = storeToRefs(activityStore)
+const { offerings } = storeToRefs(activityStore)
 const { services } = storeToRefs(serviceStore)
 
 onMounted(async () => {
@@ -17,7 +17,7 @@ onMounted(async () => {
 })
 
 const id = Number(route.params.id)
-const offering = computed(() => activities.value.find(a => a.id === id))
+const offering = computed(() => offerings.value.find(a => a.id === id))
 
 function isChecked(serviceId) {
   return offering.value?.serviceIds.includes(serviceId)

@@ -35,7 +35,7 @@ const offeringTypeRouteMap = {
     <ul v-else class="offerings-liste">
       <li v-for="offering in myOfferings" :key="offering.id" class="offering-carte">
         <router-link v-if="offeringTypeRouteMap[offering.type]"
-                     :to="{ name: offeringTypeRouteMap[offering.type], params: { providerId: offering.userId } }"
+                     :to="{ name: 'offering', params: { offeringId: offering.id } }"
                      class="offering-link">
           <h3>{{ offering.name }}</h3>
           <p>{{ offering.description }}</p>

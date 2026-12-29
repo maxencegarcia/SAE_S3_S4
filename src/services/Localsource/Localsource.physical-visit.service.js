@@ -9,60 +9,42 @@ const physicalVisits = load_from_local_storage(storageKeys.PHYSICAL_VISITS, data
 
 let CURRENT_PHYSICAL_VISIT_ID = physicalVisits.length+1;
 
-async function getProviderPhysicalVisitsOffering(providerId) {
+async function getPhysicalVisitsOffering(offeringId) {
     const response = await LocalSourceOfferingsService.getOfferings();
     if (isErrorResponse(response))
         return response;
 
     const offerings = response.data;
-    const physicalVisitsOffering = offerings.find(  o => o.userId === providerId && o.type===offeringType.PHYSICAL_VISITS_COUNT);
+    const physicalVisitsOffering = offerings.find(  o => o.id === offeringId && o.type===offeringType.PHYSICAL_VISITS_COUNT);
 
     if (!physicalVisitsOffering)
-        return errorResponse(404, "Le prestataire n'a pas de service de comptage de visites");
+        return errorResponse(404, "Aucun service d'enregistrement des visites portant cet id");
 
     return okResponse(physicalVisitsOffering);
 }
 
-async function getPhysicalVisitsCount(providerId) {
-    providerId=Number(providerId);
-    if (!Number.isInteger(providerId))
-        return errorResponse(400,"Identifiant invalide pour le prestataire");
-
-    const authorizationResponse = await LocalsourceUserService.requireSelfOrOrganizer(providerId);
-    if (isErrorResponse(authorizationResponse))
-        return authorizationResponse;
-
-    const offeringResponse = await getProviderPhysicalVisitsOffering(providerId);
-    if (isErrorResponse(offeringResponse))
-        return offeringResponse;
-
-    const physicalVisitsOffering = offeringResponse.data;
-
-    let sum=0;
-    for (const v of physicalVisits) {
-        if (v.offeringId===physicalVisitsOffering.id) {
-            sum+=v.number;
-        }
-    }
-
-    return okResponse(sum);
-}
-
-async function createPhysicalVisit(number) {
+async function createPhysicalVisit(offeringId, number) {
+    offeringId=Number(offeringId);
+    number = Number(number);
     const authorizationResponse = await LocalsourceUserService.requireRole(userRoles.PROVIDER);
 
     if (isErrorResponse(authorizationResponse))
         return authorizationResponse;
 
-    if ( !Number.isInteger(number) || number<=0)
-        return errorResponse(400, "Il doit y avoir au moins un visiteur");
-
-    const providerId = authorizationResponse.data.id;
-    const offeringResponse = await getProviderPhysicalVisitsOffering(providerId);
+    const offeringResponse = await getPhysicalVisitsOffering(offeringId);
     if (isErrorResponse(offeringResponse))
         return offeringResponse;
 
     const offering = offeringResponse.data;
+    if (offering.userId !== authorizationResponse.data.id)
+        return errorResponse(403, "Vous ne pouvez pas ajouter une visite au service d'enregistrement d'un autre prestataire")
+
+
+    if ( !Number.isInteger(number) || number<=0)
+        return errorResponse(400, "Il doit y avoir au moins un visiteur");
+
+    if ( !Number.isInteger(offeringId))
+        return errorResponse(400, "Id de service invalide");
 
     const physicalVisit = {
         id : CURRENT_PHYSICAL_VISIT_ID++,
@@ -76,27 +58,45 @@ async function createPhysicalVisit(number) {
     return okResponse({...physicalVisit});
 }
 
-async function getPhysicalVisits(providerId) {
-    providerId = Number(providerId);
-    if (!Number.isInteger(providerId))
-        return errorResponse(400, "Identifiant invalide pour le prestataire");
+async function getPhysicalVisits(offeringId) {
+    offeringId = Number(offeringId);
+    if (!Number.isInteger(offeringId))
+        return errorResponse(400, "Identifiant invalide pour l'id du service");
 
-    const authorizationResponse = await LocalsourceUserService.requireSelfOrOrganizer(providerId);
-    if (isErrorResponse(authorizationResponse))
-        return authorizationResponse;
-
-    const offeringResponse = await getProviderPhysicalVisitsOffering(providerId);
+    const offeringResponse = await getPhysicalVisitsOffering(offeringId);
     if (isErrorResponse(offeringResponse))
         return offeringResponse;
 
     const offering = offeringResponse.data;
 
+    const authorizationResponse = await LocalsourceUserService.requireSelfOrOrganizer(offering.userId);
+    if (isErrorResponse(authorizationResponse))
+        return authorizationResponse;
+
     const visits = physicalVisits
-        .filter(v => v.offeringId === offering.id)
+        .filter(v => v.offeringId === offeringId)
         .map(v => ({ ...v }))
         .sort((a, b) => b.visitedAt.localeCompare(a.visitedAt));
 
     return okResponse(visits);
+}
+
+async function getPhysicalVisitsCount(offeringId) {
+    offeringId=Number(offeringId);
+    if (!Number.isInteger(offeringId))
+        return errorResponse(400,"Identifiant invalide pour l'id du service");
+
+    const response = await getPhysicalVisits(offeringId);
+    if (isErrorResponse(response))
+        return response;
+
+    const visits = response.data;
+    let sum=0;
+
+    for (const v of visits) {
+        sum+=v.number;
+    }
+    return okResponse(sum);
 }
 
 export default {

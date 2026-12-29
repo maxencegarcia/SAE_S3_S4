@@ -21,7 +21,6 @@ import ProviderOfferingServicesView from "../views/provider/ProviderOfferingServ
 import PhysicalVisitsView from '../views/PhysicalVisitsView.vue'
 
 import OrganizerView from '../views/organizer/OrganizerView.vue'
-import OrganizerActivitiesView from '../views/organizer/OrganizerActivitiesView.vue'
 import OrganizerParticipationRequestsView from '../views/organizer/OrganizerParticipationRequestsVew.vue'
 import OrganizerParticipationRequestDetails from '../views/organizer/OrganizerParticipationRequestDetails.vue'
 import OrganizerParticipationRequestReject from '../views/organizer/OrganizerParticipationRequestReject.vue'
@@ -30,6 +29,8 @@ import { userRoles } from '../constants/data-constants.js'
 import UserService from '../services/user.service.js'
 import {isErrorResponse} from "../utils/response.js";
 import RoleBasedLayout from "../layouts/RoleBasedLayout.vue";
+import ProviderLayout from "../layouts/ProviderLayout.vue";
+import OfferingView from "../views/OfferingView.vue";
 
 
 const router = createRouter({
@@ -99,13 +100,6 @@ const router = createRouter({
             ]
         },
         {
-            path: '/organisateur/prestations',
-            component: OrganizerLayout,
-            children: [
-                { path: '', component: OrganizerActivitiesView }
-            ]
-        },
-        {
             path: '/organisateur/demandes-prestation/details/:id',
             component: OrganizerLayout,
             children: [
@@ -114,14 +108,14 @@ const router = createRouter({
         },
         {
             path: '/demande-prestation',
-            component: OrganizerLayout,
+            component: RoleLayout,
             children: [
                 { path: '', component: ParticipationPropositionView }
             ]
         },
         {
             path: '/prestataire',
-            component: OrganizerLayout,
+            component: ProviderLayout,
             children: [
                 { path: '', component: ProviderView }
             ]
@@ -148,11 +142,11 @@ const router = createRouter({
             ]
         },
         {
-            path: '/prestataires/:providerId/comptage',
-                component: RoleBasedLayout,
+            path: '/services/:offeringId',
+            component: RoleBasedLayout,
             children: [
-            { path: '', name: 'physical-visits', component: PhysicalVisitsView, props: route => ({ providerId : Number(route.params.providerId) })}
-        ]
+                { path: '', name: 'offering', component: OfferingView, props: route => ({ offeringId: Number(route.params.offeringId) }) }
+            ]
         },
         {
             path: '/organisateur/demandes-prestation',
