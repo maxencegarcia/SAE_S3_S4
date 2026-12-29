@@ -2,7 +2,7 @@
 
 
 import { useRoute, useRouter } from 'vue-router'
-import {useActivityStore} from "../store/activity.store.js";
+import {useActivityStore} from "../store/offering.store.js";
 import {useProviderStore} from "../store/provider.store.js";
 import {computed, onMounted} from "vue";
 

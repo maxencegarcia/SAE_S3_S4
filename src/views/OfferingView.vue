@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useActivityStore } from '../store/activity.store.js'
+import { useActivityStore } from '../store/offering.store.js'
 import { offeringType } from '../constants/data-constants.js'
 import PhysicalVisitsView from './PhysicalVisitsView.vue'
 

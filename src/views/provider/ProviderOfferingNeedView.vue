@@ -2,7 +2,7 @@
 import {computed, onMounted} from "vue";
 import {storeToRefs} from "pinia";
 import {useRoute} from "vue-router";
-import {useActivityStore} from "../../store/activity.store.js";
+import {useActivityStore} from "../../store/offering.store.js";
 import {useNeedStore} from "../../store/need.store.js";
 
 const route = useRoute()

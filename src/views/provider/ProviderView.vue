@@ -1,6 +1,6 @@
 <script setup>
 import UserService from "../../services/user.service.js"
-import { useActivityStore } from "../../store/activity.store.js"
+import { useActivityStore } from "../../store/offering.store.js"
 import { storeToRefs } from "pinia"
 import {computed, onMounted, ref} from "vue";
 import {offeringType} from "../../constants/data-constants.js";
