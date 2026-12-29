@@ -10,6 +10,12 @@ const participations = load_from_local_storage(storageKeys.PARTICIPATIONS, dataP
 const offerings = load_from_local_storage(storageKeys.OFFERINGS, dataOfferings)
 const locations = load_from_local_storage(storageKeys.LOCATIONS, dataLocations)
 
+// Anciennes données enregistrées dans le navigateur : serviceIds -> needIds
+offerings.forEach(o => {
+    o.needIds ??= o.serviceIds ?? []
+    delete o.serviceIds
+})
+
 // À appeler après chaque modification du tableau correspondant
 function saveParticipations() {
     save_to_local_storage(storageKeys.PARTICIPATIONS, participations)
