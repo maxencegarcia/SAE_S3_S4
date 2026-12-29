@@ -1,33 +1,45 @@
 <script setup>
 import UserService from "../../services/user.service.js"
-import { useActivityStore } from "../../store/activity.store.js"
+import { useOfferingStore } from "../../store/offering.store.js"
 import { storeToRefs } from "pinia"
 import {computed, onMounted, ref} from "vue";
+import {offeringType} from "../../constants/data-constants.js";
 
 
-const activityStore = useActivityStore()
-const { activities } = storeToRefs(activityStore)
+const activityStore = useOfferingStore()
+const { offerings } = storeToRefs(activityStore)
 
 const currentUser = ref(null)
-const myOfferings = computed(() => activities.value.filter(a => a.userId === currentUser.value?.id))
+const myOfferings = computed(() => offerings.value.filter(a => a.userId === currentUser.value?.id))
 
 onMounted(async () => {
   currentUser.value = await UserService.getCurrentUser()
-  await activityStore.loadActivities()
+  await activityStore.loadOfferings()
 })
+
+const offeringTypeRouteMap = {
+  [offeringType.PHYSICAL_VISITS_COUNT] : 'physical-visits'
+}
 
 </script>
 <template>
   <div class="d-flex flex-column align-self-start w-100">
-    <h1>Mes prestations</h1>
+    <h1>Mes services</h1>
 
     <p v-if="myOfferings.length === 0" class="text-muted fst-italic">
-      Vous ne proposez aucune prestation pour le moment.
+      Vous n'offrez aucun service pour le moment.
     </p>
 
     <ul v-else class="offerings-liste">
       <li v-for="offering in myOfferings" :key="offering.id" class="offering-carte">
-        <router-link :to="`/prestataire/prestation/${offering.id}`" class="offering-link">
+        <router-link v-if="offeringTypeRouteMap[offering.type]"
+                     :to="{ name: offeringTypeRouteMap[offering.type], params: { providerId: offering.userId } }"
+                     class="offering-link">
+          <h3>{{ offering.name }}</h3>
+          <p>{{ offering.description }}</p>
+        </router-link>
+
+        <router-link v-else :to="`/prestataire/prestation/${offering.id}`" class="offering-link">
           <h3>{{ offering.name }}</h3>
           <p>{{ offering.description }}</p>
         </router-link>

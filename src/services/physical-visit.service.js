@@ -28,7 +28,22 @@ async function createPhysicalVisit(number) {
     return response
 }
 
+async function getPhysicalVisitsFromLocalSource(providerId) {
+    return LocalSource.getPhysicalVisits(providerId)
+}
+
+async function getPhysicalVisits(providerId) {
+    let response = null
+    try {
+        response = await getPhysicalVisitsFromLocalSource(providerId)
+    } catch (err) {
+        response = { error: 1, status: 500, data: "Erreur lors de la lecture des visites" }
+    }
+    return response
+}
+
 export default {
     getPhysicalVisitsCount,
-    createPhysicalVisit
+    createPhysicalVisit,
+    getPhysicalVisits
 }

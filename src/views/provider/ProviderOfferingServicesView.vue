@@ -2,17 +2,17 @@
 import {computed, onMounted} from "vue";
 import {storeToRefs} from "pinia";
 import {useRoute} from "vue-router";
-import {useActivityStore} from "../../store/activity.store.js";
+import {useOfferingStore} from "../../store/offering.store.js";
 import {useServiceStore} from "../../store/services.store.js";
 
 const route = useRoute()
-const activityStore = useActivityStore()
+const activityStore = useOfferingStore()
 const serviceStore = useServiceStore()
 const { activities } = storeToRefs(activityStore)
 const { services } = storeToRefs(serviceStore)
 
 onMounted(async () => {
-  await activityStore.loadActivities()
+  await activityStore.loadOfferings()
   await serviceStore.loadServices()
 })
 

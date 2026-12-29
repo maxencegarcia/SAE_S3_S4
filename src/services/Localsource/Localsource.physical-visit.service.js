@@ -76,7 +76,31 @@ async function createPhysicalVisit(number) {
     return okResponse({...physicalVisit});
 }
 
+async function getPhysicalVisits(providerId) {
+    providerId = Number(providerId);
+    if (!Number.isInteger(providerId))
+        return errorResponse(400, "Identifiant invalide pour le prestataire");
+
+    const authorizationResponse = await LocalsourceUserService.requireSelfOrOrganizer(providerId);
+    if (isErrorResponse(authorizationResponse))
+        return authorizationResponse;
+
+    const offeringResponse = await getProviderPhysicalVisitsOffering(providerId);
+    if (isErrorResponse(offeringResponse))
+        return offeringResponse;
+
+    const offering = offeringResponse.data;
+
+    const visits = physicalVisits
+        .filter(v => v.offeringId === offering.id)
+        .map(v => ({ ...v }))
+        .sort((a, b) => b.visitedAt.localeCompare(a.visitedAt));
+
+    return okResponse(visits);
+}
+
 export default {
     getPhysicalVisitsCount,
-    createPhysicalVisit
+    createPhysicalVisit,
+    getPhysicalVisits
 }

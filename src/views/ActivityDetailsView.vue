@@ -2,20 +2,20 @@
 
 
 import { useRoute, useRouter } from 'vue-router'
-import {useActivityStore} from "../store/activity.store.js";
+import {useOfferingStore} from "../store/offering.store.js";
 import {computed, onMounted} from "vue";
 
-const activitiesStore = useActivityStore();
+const activitiesStore = useOfferingStore();
 
 onMounted( () => {
-  activitiesStore.loadActivities();
+  activitiesStore.loadOfferings();
 })
 const route = useRoute()
 const router = useRouter()
 
 const id = route.params.id
 
-const activity = computed(() => activitiesStore.activities.find( a => a.id === Number(id) ));
+const activity = computed(() => activitiesStore.offerings.find(a => a.id === Number(id) ));
 
 
 
