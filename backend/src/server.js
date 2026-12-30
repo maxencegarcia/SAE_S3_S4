@@ -13,6 +13,9 @@ app.use((req, res, next) => {
 })
 
 app.use("/api/auth", require("./routes/auth"))
+app.use("/api/providers", require("./routes/provider"))
+app.use("/api/locations", require("./routes/location"))
+app.use("/api/needs", require("./routes/need"))
 app.use("/api/users", require("./routes/user"))
 
 app.use(notFound)
