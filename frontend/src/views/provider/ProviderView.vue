@@ -21,7 +21,13 @@ onMounted(async () => {
 
 const offeringTypeHandled = {
   [offeringType.PHYSICAL_VISITS_COUNT] : true,
-  [offeringType.COMMENTS] : true
+  [offeringType.COMMENTS] : true,
+  [offeringType.TIMESLOT]: true
+}
+
+// Les services de créneaux ont une page dédiée ET des besoins logistiques à choisir
+function hasNeeds(offering) {
+  return offering.type === offeringType.TIMESLOT || !offeringTypeHandled[offering.type]
 }
 
 </script>
@@ -40,11 +46,11 @@ const offeringTypeHandled = {
           <div class="card-body">
             <h3>{{ offering.name }}</h3>
             <p v-if="offering.description">{{ offering.description }}</p>
-            <router-link v-if="offeringTypeHandled[offering.type]" class="btn btn-info"
+            <router-link v-if="offeringTypeHandled[offering.type]" class="btn btn-info me-2"
                          :to="`/services/${offering.id}`">
               Ouvrir
             </router-link>
-            <router-link v-else class="btn btn-secondary" :to="`/prestataire/prestation/${offering.id}`">
+            <router-link v-if="hasNeeds(offering)" class="btn btn-secondary" :to="`/prestataire/prestation/${offering.id}`">
               Voir les besoins
             </router-link>
           </div>

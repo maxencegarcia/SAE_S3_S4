@@ -5,6 +5,7 @@ import { useOfferingStore } from '../store/offering.store.js'
 import { offeringType } from '../constants/data-constants.js'
 import PhysicalVisitsView from './PhysicalVisitsView.vue'
 import CommentsView from "./CommentsView.vue";
+import TimeSlotsView from "./TimeSlotsView.vue";
 
 const props = defineProps({ offeringId: { type: Number, required: true } })
 
@@ -16,7 +17,8 @@ const offering = computed(() => offerings.value.find(o => o.id === props.offerin
 
 const offeringComponents = {
   [offeringType.PHYSICAL_VISITS_COUNT]: PhysicalVisitsView,
-  [offeringType.COMMENTS] : CommentsView
+  [offeringType.COMMENTS] : CommentsView,
+  [offeringType.TIMESLOT]: TimeSlotsView
 }
 
 </script>
