@@ -27,8 +27,8 @@
 
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import UserService from "../services/user.service.js";
-import { isErrorResponse } from "../utils/response.js";
+import UserService from "../../services/user.service.js";
+import { isErrorResponse } from "../../utils/response.js";
 
 const login = ref('')
 const password = ref('')

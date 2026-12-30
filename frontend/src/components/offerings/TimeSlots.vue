@@ -1,10 +1,10 @@
 <script setup>
 import {computed, ref, watch} from "vue"
-import TimeSlotService from "../services/time-slot.service.js";
-import UserService from "../services/user.service.js";
-import {isErrorResponse} from "../utils/response.js";
-import {offeringType, userRoles} from "../constants/data-constants.js";
-import {formatDateTime} from "../utils/date.js";
+import TimeSlotService from "../../services/time-slot.service.js";
+import UserService from "../../services/user.service.js";
+import {isErrorResponse} from "../../utils/response.js";
+import {offeringType, userRoles} from "../../constants/data-constants.js";
+import {formatDateTime} from "../../utils/date.js";
 
 const props = defineProps({
   offering: {

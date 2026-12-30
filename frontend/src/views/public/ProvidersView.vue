@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useProviderStore } from '../store/provider.store.js'
+import { useProviderStore } from '../../store/provider.store.js'
 import {useRoute, useRouter} from "vue-router";
 
 const route = useRoute()
@@ -14,8 +14,6 @@ onMounted(async () => {
   await providerStore.loadProviders()
 })
 </script>
-
-
 
 <template>
   <div class="d-flex flex-column gap-3 w-100">

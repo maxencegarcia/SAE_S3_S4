@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import TicketService from '../services/ticket.service.js'
+import TicketService from '../../services/ticket.service.js'
 
 const lignes = computed(() => TicketService.getCartLinesFromLocalSource())
 const total = computed(() => TicketService.getCartTotalFromLocalSource())

@@ -6,24 +6,24 @@ import RoleLayout from '../layouts/RoleLayout.vue'
 import RoleBasedLayout from "../layouts/RoleBasedLayout.vue";
 import ProviderLayout from "../layouts/ProviderLayout.vue";
 
-import HomeView from '../views/HomeView.vue'
-import LoginView from '../views/LoginView.vue'
-import RegisterView from '../views/RegisterView.vue'
-import ProvidersView from '../views/ProvidersView.vue'
-import ActivityDetailsView from '../views/ActivityDetailsView.vue'
-import AccountUser from '../views/AccountUser.vue'
-import TicketingView from '../views/TicketingView.vue'
-import CartView from '../views/CartView.vue'
-import OrgaUserView from '../views/OrgaUserView.vue'
+import HomeView from '../views/public/HomeView.vue'
+import LoginView from '../views/auth/LoginView.vue'
+import RegisterView from '../views/auth/RegisterView.vue'
+import ProvidersView from '../views/public/ProvidersView.vue'
+import ActivityDetailsView from '../views/public/ActivityDetailsView.vue'
+import AccountUser from '../views/auth/AccountUser.vue'
+import TicketingView from '../views/ticketing/TicketingView.vue'
+import CartView from '../views/ticketing/CartView.vue'
+import OrgaUserView from '../views/organizer/OrgaUserView.vue'
 
 import ProviderView from '../views/provider/ProviderView.vue'
 import ParticipationPropositionView from '../views/provider/ParticipationPropositionView.vue'
-import EachProviderView from "../views/ProviderPublicView.vue";
+import EachProviderView from "../views/public/ProviderPublicView.vue";
 import ProviderOfferingNeedView from "../views/provider/ProviderOfferingNeedView.vue";
-import OfferingView from "../views/OfferingView.vue";
+import OfferingView from "../views/public/OfferingView.vue";
 
 import OrganizerView from '../views/organizer/OrganizerView.vue'
-import OrganizerParticipationRequestsView from '../views/organizer/OrganizerParticipationRequestsVew.vue'
+import OrganizerParticipationRequestsView from '../views/organizer/OrganizerParticipationRequestsView.vue'
 import OrganizerParticipationRequestDetails from '../views/organizer/OrganizerParticipationRequestDetails.vue'
 import OrganizerParticipationRequestReject from '../views/organizer/OrganizerParticipationRequestReject.vue'
 

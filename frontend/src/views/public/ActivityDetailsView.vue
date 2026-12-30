@@ -2,7 +2,7 @@
 
 
 import { useRoute, useRouter } from 'vue-router'
-import {useOfferingStore} from "../store/offering.store.js";
+import {useOfferingStore} from "../../store/offering.store.js";
 import {computed, onMounted} from "vue";
 
 const offeringStore = useOfferingStore();
