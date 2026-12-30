@@ -4,7 +4,7 @@ import LocalsourceUserService, {internalGetCurrentUser} from "./Localsource.user
 import {okResponse, errorResponse, isErrorResponse} from "../../utils/response.js";
 import {userRoles} from "../../constants/data-constants.js";
 import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
-import {computed} from "vue";
+import {addProviderNeeds, setProviderNeeds} from "./LocalSource.provider.service.js";
 
 const participations = loadFromLocalStorage(storageKeys.PARTICIPATIONS, dataParticipation)
 const offerings = loadFromLocalStorage(storageKeys.OFFERINGS, dataOfferings)
@@ -32,7 +32,7 @@ function saveLocations() {
 function offeringIsAccessible(offering) {
     const session = internalGetCurrentUser();
     return (offering.isActive && offering.isPublic) || (session && (session.role === userRoles.ORGANIZER ||
-            session.role === userRoles.PROVIDER && session.id === offering.userId ));
+        session.role === userRoles.PROVIDER && session.id === offering.userId ));
 }
 
 export async function getLocations() {
@@ -63,7 +63,24 @@ export async function modifyOferringNeeds(id, listeIdsNeeds) {
         return errorResponse(404, 'offre pas trouvé');
     newofferings.needIds = listeIdsNeeds;
     saveOfferings();
+    addProviderNeeds(newofferings.userId, listeIdsNeeds);
     return okResponse({...newofferings});
+}
+
+export async function modifyProviderNeeds(userId, needIds) {
+    const session = internalGetCurrentUser();
+    if (session?.role !== userRoles.PROVIDER || session.id !== userId)
+        return errorResponse(403, 'Accès refusé');
+
+    const response = setProviderNeeds(userId, needIds);
+    if (isErrorResponse(response))
+        return response;
+
+    offerings
+        .filter(o => o.userId === userId)
+        .forEach(o => o.needIds = o.needIds.filter(id => needIds.includes(id)));
+    saveOfferings();
+    return response;
 }
 async function getOfferingById(offeringId) {
     const offeringResponse = await internGetOfferingById(offeringId);
@@ -94,6 +111,6 @@ export default {
     getOfferings,
     getProviderOfferings,
     modifyOferringNeeds,
+    modifyProviderNeeds,
     getOfferingById
 }
-
