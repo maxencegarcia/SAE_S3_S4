@@ -1,8 +1,5 @@
-import {
-    participationRequests as dataParticipationRequests,
-    participationRejections as dataParticipationRejections,
-} from "../../data/participation-requests.js";
-import LocalsourceUserService from "./Localsource.user.service.js";
+import {participationRequests as dataParticipationRequests,} from "../../data/participation-requests.js";
+import LocalSourceUserService from "./Localsource.user.service.js";
 import LocalSourceProviderService from "./LocalSource.provider.service.js";
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import {participationRequestStatus, userRoles} from "../../constants/data-constants.js";
@@ -13,23 +10,15 @@ const participationRequests = loadFromLocalStorage(
     dataParticipationRequests
 );
 
-const participationRejections = loadFromLocalStorage(
-    storageKeys.PARTICIPATION_REJECTIONS,
-    dataParticipationRejections
-);
 
-let nextActivityRequestId = participationRequests.length+1;
+let nextActivityRequestId = Math.max(0, ...participationRequests.map(r => r.id)) + 1;
 
 function saveParticipationRequests() {
     saveToLocalStorage(storageKeys.PARTICIPATION_REQUESTS, participationRequests);
 }
 
-function saveParticipationRejections() {
-    saveToLocalStorage(storageKeys.PARTICIPATION_REJECTIONS, participationRejections);
-}
-
 async function checkOrganizer() {
-    const response = await  LocalsourceUserService.requireRole(userRoles.ORGANIZER);
+    const response = await  LocalSourceUserService.requireRole(userRoles.ORGANIZER);
     return !isErrorResponse(response);
 }
 
@@ -45,7 +34,9 @@ export async function proposeParticipationRequest({ login,  email, providerName,
         providerName,
         email,
         description,
-        status: participationRequestStatus.PENDING
+        status: participationRequestStatus.PENDING,
+        message : null,
+        decidedAt : null
     });
     saveParticipationRequests();
     return okResponse({ id });
@@ -66,16 +57,15 @@ export async function rejectParticipationRequest(activityRequestId, message) {
     }
 
     request.status=participationRequestStatus.REJECTED;
+    request.decidedAt = new Date().toISOString();
+    request.message = message;
 
-    let rejection = {activityRequestId, message, rejectedAt : Date.now()};
-    participationRejections.push(rejection);
     saveParticipationRequests();
-    saveParticipationRejections();
 
-    return okResponse(rejection);
+    return okResponse({...request});
 }
 
-export async function acceptParticipationRequest(id) {
+export async function acceptParticipationRequest(id, locationId) {
     const authorized = await checkOrganizer();
     if (!authorized)
         return errorResponse(403, "Il faut être organisateur pour accepter une demande");
@@ -85,18 +75,25 @@ export async function acceptParticipationRequest(id) {
         return errorResponse(404, 'Aucune demande de prestation avec cet id');
 
     const request = participationRequests[index];
-    const creationResponse = await LocalSourceProviderService.createPendingProvider(request.login, request.email, request.providerName);
+    if (request.status !== participationRequestStatus.PENDING)
+        return errorResponse(409, "La demande de participation n'est pas en attente");
+
+    const creationResponse = await LocalSourceProviderService.createPendingProvider(request.login, request.email, request.providerName, locationId);
 
     if (isErrorResponse(creationResponse))
         return creationResponse;
 
-    participationRequests.splice(index, 1);
+    request.status = participationRequestStatus.ACCEPTED;
+    request.decidedAt = new Date().toISOString();
     saveParticipationRequests();
 
     return okResponse({ id: request.id });
 }
 
 export async function getPendingParticipationRequests() {
+    const authorized = await checkOrganizer();
+    if (!authorized)
+        return errorResponse(403, "Il faut être organisateur pour voir les demandes en attente");
     return okResponse(participationRequests.filter( req => {return req.status===participationRequestStatus.PENDING} ));
 }
 
@@ -107,6 +104,9 @@ export async function getRejectedParticipationsRequests() {
 }
 
 export async function getParticipationRequest(id) {
+    const authorized = await checkOrganizer();
+    if (!authorized)
+        return errorResponse(403, "Il faut être organisateur pour voir une demande en attente");
     const request = participationRequests.find(r => r.id === Number(id));
 
     if (!request)

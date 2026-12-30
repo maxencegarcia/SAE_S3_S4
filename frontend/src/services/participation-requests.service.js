@@ -30,14 +30,14 @@ async function rejectParticipationRequest(activityRequestId, message) {
     return response
 }
 
-async function acceptParticipationRequestFromLocalSource(activityRequestId) {
-    return LocalSource.acceptParticipationRequest(activityRequestId)
+async function acceptParticipationRequestFromLocalSource(activityRequestId, locationId) {
+    return LocalSource.acceptParticipationRequest(activityRequestId, locationId)
 }
 
-async function acceptParticipationRequest(activityRequestId) {
+async function acceptParticipationRequest(activityRequestId, locationId) {
     let response = null
     try {
-        response = await acceptParticipationRequestFromLocalSource(activityRequestId)
+        response = await acceptParticipationRequestFromLocalSource(activityRequestId, locationId)
     } catch (err) {
         response = { error: 1, status: 500, data: "Erreur lors de l'acceptation de la demande" }
     }
