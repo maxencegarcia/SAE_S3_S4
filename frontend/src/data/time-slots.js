@@ -1,9 +1,9 @@
 export const timeSlots = [
-    {id: 1, offeringId: 1, startAt: '2026-12-12T09:00:00.000Z', endAt: '2026-12-12T09:30:00.000Z', capacity: 2},
-    {id: 2, offeringId: 1, startAt: '2026-12-12T09:30:00.000Z', endAt: '2026-12-12T10:00:00.000Z', capacity: 2},
-    {id: 3, offeringId: 1, startAt: '2026-12-12T10:00:00.000Z', endAt: '2026-12-12T10:30:00.000Z', capacity: 2},
-    {id: 4, offeringId: 2, startAt: '2026-12-12T11:00:00.000Z', endAt: '2026-12-12T13:00:00.000Z', capacity: 16},
-    {id: 5, offeringId: 3, startAt: '2026-12-12T15:00:00.000Z', endAt: '2026-12-12T17:00:00.000Z', capacity: 200}
+    {id: 1, offeringId: 1, startAt: '2026-12-12T09:00:00.000Z', endAt: '2026-12-12T09:30:00.000Z', capacity: 8, maxSeatsPerReservation: 2},
+    {id: 2, offeringId: 1, startAt: '2026-12-12T09:30:00.000Z', endAt: '2026-12-12T10:00:00.000Z', capacity: 8, maxSeatsPerReservation: 2},
+    {id: 3, offeringId: 1, startAt: '2026-12-12T10:00:00.000Z', endAt: '2026-12-12T10:30:00.000Z', capacity: 8, maxSeatsPerReservation: 2},
+    {id: 4, offeringId: 2, startAt: '2026-12-12T11:00:00.000Z', endAt: '2026-12-12T13:00:00.000Z', capacity: 16, maxSeatsPerReservation: null},
+    {id: 5, offeringId: 3, startAt: '2026-12-12T15:00:00.000Z', endAt: '2026-12-12T17:00:00.000Z', capacity: 200, maxSeatsPerReservation: 6}
 ]
 
 // userId vaut null si la réservation a été faite sans compte

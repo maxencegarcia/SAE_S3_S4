@@ -15,8 +15,8 @@ async function getTimeSlots(offeringId) {
         "Erreur lors de la lecture des créneaux");
 }
 
-async function createTimeSlot(offeringId, { startAt, endAt, capacity }) {
-    return callService(() => LocalSource.createTimeSlot(offeringId, { startAt, endAt, capacity }),
+async function createTimeSlot(offeringId, { startAt, endAt, capacity, maxSeatsPerReservation }) {
+    return callService(() => LocalSource.createTimeSlot(offeringId, { startAt, endAt, capacity, maxSeatsPerReservation }),
         "Erreur lors de l'ajout du créneau");
 }
 

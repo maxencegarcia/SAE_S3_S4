@@ -65,7 +65,7 @@ async function getTimeSlots(offeringId) {
         .sort((a, b) => a.startAt.localeCompare(b.startAt)));
 }
 
-async function createTimeSlot(offeringId, { startAt, endAt, capacity }) {
+async function createTimeSlot(offeringId, { startAt, endAt, capacity, maxSeatsPerReservation }) {
     const offeringResponse = await requireManagedOffering(offeringId);
     if (isErrorResponse(offeringResponse))
         return offeringResponse;
@@ -81,12 +81,21 @@ async function createTimeSlot(offeringId, { startAt, endAt, capacity }) {
     if (!Number.isInteger(capacity) || capacity <= 0)
         return errorResponse(400, "Le nombre de places doit être un entier supérieur à 0");
 
+    if (maxSeatsPerReservation === "" || maxSeatsPerReservation === undefined)
+        maxSeatsPerReservation = null;
+    if (maxSeatsPerReservation !== null) {
+        maxSeatsPerReservation = Number(maxSeatsPerReservation);
+        if (!Number.isInteger(maxSeatsPerReservation) || maxSeatsPerReservation <= 0)
+            return errorResponse(400, "La limite de places par reservation doit etre un entier superieur a 0");
+    }
+
     const timeSlot = {
         id: nextId(timeSlots),
         offeringId: offeringResponse.data.id,
         startAt: start.toISOString(),
         endAt: end.toISOString(),
-        capacity
+        capacity,
+        maxSeatsPerReservation
     };
     timeSlots.push(timeSlot);
     saveTimeSlots();
@@ -155,6 +164,10 @@ async function createReservation(timeSlotId, { name, email, nbSeats }) {
     nbSeats = Number(nbSeats);
     if (!Number.isInteger(nbSeats) || nbSeats <= 0)
         return errorResponse(400, "Le nombre de places doit être un entier supérieur à 0");
+
+    const maxSeats = timeSlot.maxSeatsPerReservation;
+    if (maxSeats !== null && nbSeats > maxSeats)
+        return errorResponse(400, `Ce creneau limite les reservations a ${maxSeats} places`);
 
     if (account && reservations.some(r => r.timeSlotId === timeSlot.id && r.userId === account.id))
         return errorResponse(409, "Vous avez déjà réservé ce créneau");

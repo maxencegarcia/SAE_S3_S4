@@ -31,6 +31,7 @@ const selectedSlotId = ref(null);  // créneau dont le formulaire de réservatio
 const name = ref("");
 const email = ref("");
 const nbSeats = ref(1);
+const maxSeats = ref("");
 const reserveError = ref(null);
 const info = ref(null);
 
@@ -117,7 +118,7 @@ function removeTimeSlot(timeSlot) {
 
 async function addTimeSlot() {
   const response = await TimeSlotService.createTimeSlot(props.offering.id,
-      {startAt: startAt.value, endAt: endAt.value, capacity: capacity.value});
+      {startAt: startAt.value, endAt: endAt.value, capacity: capacity.value, maxSeatsPerReservation: maxSeats.value });
   if (isErrorResponse(response)) {
     createError.value = response.data;
     return;
@@ -126,6 +127,7 @@ async function addTimeSlot() {
   startAt.value = "";
   endAt.value = "";
   capacity.value = 1;
+  maxSeats.value = "";
   await loadTimeSlots();
 }
 </script>
@@ -148,6 +150,11 @@ async function addTimeSlot() {
       <div>
         <label for="slot-capacity">Places</label>
         <input id="slot-capacity" v-model.number="capacity" type="number" min="1" step="1" class="form-control" required>
+      </div>
+      <div>
+        <label for="slots-max-seats">Max par réservation</label>
+        <input id="slots-max-seats" v-model.number="maxSeats" type="number" min="1" step="1"
+               class="form-control" placeholder="Sans limite">
       </div>
       <button type="submit" class="btn btn-info">Ajouter le créneau</button>
     </form>
@@ -173,7 +180,11 @@ async function addTimeSlot() {
         <tr>
           <td>{{ formatDateTime(timeSlot.startAt) || "Date invalide" }}</td>
           <td>{{ formatDateTime(timeSlot.endAt) || "Date invalide" }}</td>
-          <td>{{ timeSlot.remaining }} / {{ timeSlot.capacity }}</td>
+          <td>{{ timeSlot.remaining }} / {{ timeSlot.capacity }}
+            <small v-if="timeSlot.maxSeatsPerReservation" class="text-muted d-block">
+              {{ timeSlot.maxSeatsPerReservation }} max. par réservation
+            </small>
+          </td>
           <td v-if="canManage">
             <span v-if="!attendees[timeSlot.id]?.length">Aucun</span>
             <div v-for="reservation in attendees[timeSlot.id]" :key="reservation.id">
@@ -206,7 +217,8 @@ async function addTimeSlot() {
               </template>
               <div>
                 <label for="reservation-seats">Nombre de places</label>
-                <input id="reservation-seats" v-model.number="nbSeats" type="number" min="1" :max="timeSlot.remaining"
+                <input id="reservation-seats" v-model.number="nbSeats" type="number"
+                       min="1" :max="Math.min(timeSlot.remaining, timeSlot.maxSeatsPerReservation)"
                        step="1" class="form-control" required>
               </div>
               <button type="submit" class="btn btn-info">Confirmer</button>
