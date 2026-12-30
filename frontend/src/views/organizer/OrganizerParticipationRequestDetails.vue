@@ -1,46 +1,73 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import MailPreview from '../../components/MailPreview.vue'
 import ParticipationRequestService from '../../services/participation-requests.service.js'
 import { isErrorResponse } from '../../utils/response.js'
 import {useProviderStore} from "../../store/provider.store.js";
+import LocationsService from "../../services/locations.service.js";
 
-const router = useRouter()
 const route = useRoute()
 
 const requestId = Number(route.params.id)
 const participationRequest = ref(null)
-const error = ref('')
+const acceptError = ref('')
+const locationsLoadError = ref('');
+const requestsLoadError = ref('');
+
+
+const locationId = ref(null);
+const locations = ref([]);
+
+
+
+// filled once the request is accepted
+const sentMail = ref(null)
 
 onMounted(async () => {
-  const response = await ParticipationRequestService.getParticipationRequest(requestId)
-  if (isErrorResponse(response)) {
-    error.value = response.data
+  const participationRequestsResponse = await ParticipationRequestService.getParticipationRequest(requestId)
+
+  if (isErrorResponse(participationRequestsResponse)) {
+    requestsLoadError.value = participationRequestsResponse.data
     return
   }
-  participationRequest.value = response.data
+  participationRequest.value = participationRequestsResponse.data
+
+  const locationsResponse = await LocationsService.getFreeLocations();
+  if (isErrorResponse(locationsResponse)) {
+    locationsLoadError.value = locationsResponse.data;
+    return;
+  }
+  locations.value = locationsResponse.data;
+
 })
 
 async function accept() {
-  error.value = ''
-  const response = await ParticipationRequestService.acceptParticipationRequest(requestId)
+  acceptError.value = ''
+  const response = await ParticipationRequestService.acceptParticipationRequest(requestId, locationId.value)
   if (isErrorResponse(response)) {
     console.log(response)
-    error.value = response.data
+    acceptError.value = response.data
     return
   }
   await useProviderStore().loadProviders();
-  router.push('/organisateur/demandes-prestation')
-}
+  // show the mail instead of leaving the page
+  sentMail.value = response.data.mail}
 </script>
 
 <template>
   <section class="request-details-page">
     <h2>Demande de participation</h2>
 
-    <p v-if="error" class="text-danger">{{ error }}</p>
+    <p v-if="requestsLoadError" class="text-danger">{{ requestsLoadError }}</p>
 
-    <template v-if="participationRequest">
+    <!-- after accept -->
+    <template v-if="sentMail">
+      <MailPreview :mail="sentMail" />
+      <router-link to="/organisateur/demandes-prestation">Retour aux demandes</router-link>
+    </template>
+
+    <template v-else-if="participationRequest">
       <div class="infos">
         <div class="header">
           <h3>{{ participationRequest.providerName }}</h3>
@@ -52,10 +79,25 @@ async function accept() {
         <ul>
           <li><strong>Email</strong> {{ participationRequest.email }}</li>
         </ul>
+
+        <div class="mt-4 text-start">
+          <label for="location" class="form-label">Emplacement</label>
+
+          <p v-if="locationsLoadError" class="text-danger mt-2 mb-0">{{ locationsLoadError }}</p>
+          <select v-else-if="locations.length>0" id="location" v-model="locationId" class="form-select">
+            <option :value="null" disabled>Choisir un emplacement</option>
+            <option v-for="location in locations" :key="location.id" :value="location.id">
+              {{ location.name }}
+            </option>
+          </select>
+          <p v-else class="text-muted mt-2 mb-0">Aucun emplacement libre.</p>
+        </div>
       </div>
 
+      <p v-if="acceptError" class="text-danger mb-0">{{ acceptError }}</p>
+
       <div class="actions">
-        <button class="btn btn-accept" @click="accept">Accepter</button>
+        <button class="btn btn-accept" :disabled="locationId === null" @click="accept">Accepter</button>
         <router-link class="btn btn-reject" :to="`/organisateur/demandes-prestation/refuser/${requestId}`">
           Refuser
         </router-link>

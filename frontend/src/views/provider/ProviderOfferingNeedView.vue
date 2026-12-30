@@ -48,7 +48,7 @@ function toggleService(needId) {
               :checked="isChecked(need.id)"
               @change="toggleService(need.id)"
           >
-          {{ need.nom }}
+          {{ need.name }}
         </label>
       </li>
     </ul>

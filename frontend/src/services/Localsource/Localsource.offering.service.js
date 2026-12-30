@@ -1,14 +1,11 @@
-import {offerings as dataOfferings, locations as dataLocations} from "../../data/offerings.js";
-import {participations as dataParticipation} from "../../data/users.js";
+import {offerings as dataOfferings} from "../../data/offerings.js";
 import LocalsourceUserService, {internalGetCurrentUser} from "./Localsource.user.service.js";
 import {okResponse, errorResponse, isErrorResponse} from "../../utils/response.js";
 import {userRoles} from "../../constants/data-constants.js";
 import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
 import {computed} from "vue";
 
-const participations = loadFromLocalStorage(storageKeys.PARTICIPATIONS, dataParticipation)
 const offerings = loadFromLocalStorage(storageKeys.OFFERINGS, dataOfferings)
-const locations = loadFromLocalStorage(storageKeys.LOCATIONS, dataLocations)
 
 // Anciennes données enregistrées dans le navigateur : serviceIds -> needIds
 offerings.forEach(o => {
@@ -16,27 +13,14 @@ offerings.forEach(o => {
     delete o.serviceIds
 })
 
-// À appeler après chaque modification du tableau correspondant
-function saveParticipations() {
-    saveToLocalStorage(storageKeys.PARTICIPATIONS, participations)
-}
-
 function saveOfferings() {
     saveToLocalStorage(storageKeys.OFFERINGS, offerings)
-}
-
-function saveLocations() {
-    saveToLocalStorage(storageKeys.LOCATIONS, locations)
 }
 
 function offeringIsAccessible(offering) {
     const session = internalGetCurrentUser();
     return (offering.isActive && offering.isPublic) || (session && (session.role === userRoles.ORGANIZER ||
             session.role === userRoles.PROVIDER && session.id === offering.userId ));
-}
-
-export async function getLocations() {
-    return okResponse(locations.map(l => ({ ...l })))
 }
 
 export async function getOfferings() {
@@ -90,7 +74,6 @@ async function internGetOfferingById(offeringId) {
 }
 
 export default {
-    getLocations,
     getOfferings,
     getProviderOfferings,
     modifyOferringNeeds,

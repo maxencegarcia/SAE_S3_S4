@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ActivityRequestsService from '../../services/participation-requests.service.js'
+import MailPreview from '../../components/MailPreview.vue'
+import { isErrorResponse } from '../../utils/response.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -9,15 +11,18 @@ const router = useRouter()
 const requestId = Number(route.params.id)
 const message = ref('')
 const error = ref('')
+// filled once the request is rejected
+const sentMail = ref(null)
 
 async function reject() {
   error.value = ''
-  try {
-    await ActivityRequestsService.rejectParticipationRequest(requestId, message)
-    router.push('/organisateur/demandes-prestation')
-  } catch (e) {
-    error.value = 'Impossible de refuser la demande.'
+  // send the text and not the ref
+  const response = await ActivityRequestsService.rejectParticipationRequest(requestId, message.value)
+  if (isErrorResponse(response)) {
+    error.value = response.data
+    return
   }
+  sentMail.value = response.data.mail
 }
 
 function goBack() {
@@ -31,7 +36,13 @@ function goBack() {
       <div class="col-md-8 col-lg-6">
         <h2 class="mb-4">Refuser la demande</h2>
 
-        <form class="card" @submit.prevent="reject">
+        <!-- after reject -->
+        <template v-if="sentMail">
+          <MailPreview :mail="sentMail" />
+          <router-link to="/organisateur/demandes-prestation">Retour aux demandes</router-link>
+        </template>
+
+        <form v-else class="card" @submit.prevent="reject">
           <div class="card-body">
             <div class="mb-3">
               <label for="message" class="form-label">Motif du refus</label>

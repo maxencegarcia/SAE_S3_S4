@@ -13,6 +13,7 @@ export const userStatus = Object.freeze({
 export const participationRequestStatus = Object.freeze({
     PENDING : "pending",
     REJECTED : "rejected",
+    ACCEPTED : "accepted"
 });
 
 export const offeringType = Object.freeze({

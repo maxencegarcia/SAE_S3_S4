@@ -1,7 +1,6 @@
 import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
-import {need as dataServices} from "../../data/need.js";
+import {requirement as dataServices} from "../../data/requirement.js";
 import {okResponse} from "../../utils/response.js";
-
 
 const needs = loadFromLocalStorage(storageKeys.NEEDS, dataServices);
 

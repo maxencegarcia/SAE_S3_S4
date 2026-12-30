@@ -19,11 +19,3 @@ export const users = [
 
 // Adresses email bannies (en minuscules) : elles ne peuvent ni se connecter ni se réinscrire
 export const bannedEmails = []
-
-export const participations = [
-    { id: 1, providerId: 3, locationId: 2, start: null, end: null },
-    { id: 2, providerId: 4, locationId: 3, start: null, end: null },
-    { id: 3, providerId: 5, locationId: 4, start: null, end: null },
-    { id: 4, providerId: 7, locationId: 1, start: '2026-12-12T12:00', end: '2026-12-12T18:00' }
-]
-

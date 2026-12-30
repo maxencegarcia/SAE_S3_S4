@@ -39,7 +39,6 @@ async function createPhysicalVisit(offeringId, number) {
     if (offering.userId !== authorizationResponse.data.id)
         return errorResponse(403, "Vous ne pouvez pas ajouter une visite au service d'enregistrement d'un autre prestataire")
 
-
     if ( !Number.isInteger(number) || number<=0)
         return errorResponse(400, "Il doit y avoir au moins un visiteur");
 
