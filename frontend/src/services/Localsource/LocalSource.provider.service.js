@@ -15,11 +15,12 @@ async function getProviders() {
     return okResponse([...providers]);
 }
 
+
 function locationTaken(locationId) {
     return providers.some(l => (l.locationId === locationId));
 }
 
-async function createPendingProvider(login, email, name, locationId) {
+async function createPendingProvider(login, password, email, name, locationId) {
     locationId = Number(locationId);
     if (!Number.isInteger(locationId))
         return errorResponse(400, "Id d'endroit invalide");
@@ -33,10 +34,10 @@ async function createPendingProvider(login, email, name, locationId) {
 
     const addResponse= await LocalsourceUserService.createUser({
         login,
-        password : null,
+        password,
         email,
         role : userRoles.PROVIDER,
-        status : userStatus.PENDING
+        status : userStatus.PENDING,
     });
 
     if (isErrorResponse(addResponse)) {

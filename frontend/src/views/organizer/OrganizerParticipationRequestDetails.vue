@@ -1,16 +1,19 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import MailPreview from '../../components/MailPreview.vue'
 import ParticipationRequestService from '../../services/participation-requests.service.js'
 import { isErrorResponse } from '../../utils/response.js'
 import {useProviderStore} from "../../store/provider.store.js";
 
-const router = useRouter()
 const route = useRoute()
 
 const requestId = Number(route.params.id)
 const participationRequest = ref(null)
 const error = ref('')
+
+// filled once the request is accepted
+const sentMail = ref(null)
 
 onMounted(async () => {
   const response = await ParticipationRequestService.getParticipationRequest(requestId)
@@ -30,8 +33,8 @@ async function accept() {
     return
   }
   await useProviderStore().loadProviders();
-  router.push('/organisateur/demandes-prestation')
-}
+  // show the mail instead of leaving the page
+  sentMail.value = response.data.mail}
 </script>
 
 <template>
@@ -40,7 +43,13 @@ async function accept() {
 
     <p v-if="error" class="text-danger">{{ error }}</p>
 
-    <template v-if="participationRequest">
+    <!-- after accept -->
+    <template v-if="sentMail">
+      <MailPreview :mail="sentMail" />
+      <router-link to="/organisateur/demandes-prestation">Retour aux demandes</router-link>
+    </template>
+
+    <template v-else-if="participationRequest">
       <div class="infos">
         <div class="header">
           <h3>{{ participationRequest.providerName }}</h3>
