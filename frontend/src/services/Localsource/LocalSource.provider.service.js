@@ -14,10 +14,10 @@ async function getProviders() {
     return okResponse([...providers]);
 }
 
-async function createPendingProvider(login, email, name) {
+async function createPendingProvider(login, password, email, name) {
     const addResponse= await LocalsourceUserService.createUser({
         login,
-        password : null,
+        password,
         email,
         role : userRoles.PROVIDER,
         status : userStatus.PENDING

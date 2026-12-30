@@ -3,9 +3,9 @@ import {
     billets as dataBillets,
     panier as dataPanier,
     commandes as dataCommandes,
-    mailsEnvoyes as dataMailsEnvoyes
 } from '../../data/tickets.js'
 import LocalsourceUserService from './Localsource.user.service.js'
+import { sendMail } from './Localsource.mail.service.js'
 import { okResponse, errorResponse } from '../../utils/response.js'
 import { userRoles, userStatus } from '../../constants/data-constants.js'
 import { loadFromLocalStorage, saveToLocalStorage, storageKeys } from '../../utils/storage.js'
@@ -17,7 +17,6 @@ const billets = structuredClone(dataBillets)
 // the cart stays a ref so that the cart counter (CartButton) is reactive
 const panier = ref(loadFromLocalStorage(storageKeys.CART, dataPanier))
 const commandes = loadFromLocalStorage(storageKeys.ORDERS, dataCommandes)
-const mailsEnvoyes = loadFromLocalStorage(storageKeys.SENT_EMAILS, dataMailsEnvoyes)
 
 // to call after each modification
 function saveCart() {
@@ -26,10 +25,6 @@ function saveCart() {
 
 function saveOrders() {
     saveToLocalStorage(storageKeys.ORDERS, commandes)
-}
-
-function saveSentEmails() {
-    saveToLocalStorage(storageKeys.SENT_EMAILS, mailsEnvoyes)
 }
 
 function getUser() {
@@ -139,12 +134,12 @@ function generateCode() {
 
 function buildMail(destinataire, tickets) {
     const liste = tickets.map(t => `- ${t.nom} : ${t.code}`).join('\n')
-    return {
-        to: destinataire,
-        subject: `Vos billets - ${NOM_EVENEMENT}`,
-        body: `Merci pour votre achat !\n\nVoici vos billets :\n${liste}\n\nPrésentez ces codes à l'entrée.`,
-        sentAt: new Date().toISOString()
-    }
+    // send through the shared mail service
+    return sendMail(
+        destinataire,
+        `Vos billets - ${NOM_EVENEMENT}`,
+        `Merci pour votre achat !\n\nVoici vos billets :\n${liste}\n\nPrésentez ces codes à l'entrée.`
+    )
 }
 
 // async because the real version will be a request to the api
@@ -171,9 +166,9 @@ async function checkout({ email, carte }) {
 
     // the card is only checked, never stored
     commandes.push(commande)
-    mailsEnvoyes.push(mail)
+
     saveOrders()
-    saveSentEmails()
+
     clearCart()
 
     return okResponse({ commande, mail })
