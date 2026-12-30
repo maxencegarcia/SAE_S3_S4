@@ -12,6 +12,8 @@ app.use((req, res, next) => {
     next()
 })
 
+app.use("/api/auth", require("./routes/auth"))
+app.use("/api/users", require("./routes/user"))
 
 app.use(notFound)
 app.use(errorHandler)
