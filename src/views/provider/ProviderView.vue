@@ -1,22 +1,22 @@
 <script setup>
 import UserService from "../../services/user.service.js"
-import { useActivityStore } from "../../store/offering.store.js"
+import { useOfferingStore } from "../../store/offering.store.js"
 import { storeToRefs } from "pinia"
 import {computed, onMounted, ref} from "vue";
 import {offeringType} from "../../constants/data-constants.js";
 import {isErrorResponse} from "../../utils/response.js";
 
 
-const activityStore = useActivityStore()
-const { activities } = storeToRefs(activityStore)
+const offeringStore = useOfferingStore()
+const { offerings } = storeToRefs(offeringStore)
 
 const currentUser = ref(null)
-const myOfferings = computed(() => activities.value.filter(a => a.userId === currentUser.value?.id))
+const myOfferings = computed(() => offerings.value.filter(a => a.userId === currentUser.value?.id))
 
 onMounted(async () => {
   const response = await UserService.getCurrentUser()
   currentUser.value = isErrorResponse(response) ? null : response.data
-  await activityStore.loadActivities()
+  await offeringStore.loadOfferings()
 })
 
 const offeringTypeHandled = {
@@ -26,51 +26,38 @@ const offeringTypeHandled = {
 
 </script>
 <template>
-  <div class="d-flex flex-column align-self-start w-100">
-    <h1>Mes prestations</h1>
+  <div class="d-flex flex-column gap-3 w-100">
+    <h1>Mes services</h1>
 
     <p v-if="myOfferings.length === 0" class="text-muted fst-italic">
-      Vous ne proposez aucune prestation pour le moment.
+      Vous ne proposez aucun service pour le moment.
     </p>
 
-    <ul v-else class="offerings-liste">
-      <li v-for="offering in myOfferings" :key="offering.id" class="offering-carte">
-        <router-link v-if="offeringTypeHandled[offering.type]"
-                     :to="{ name: 'offering', params: { offeringId: offering.id } }"
-                     class="offering-link">
-          <h3>{{ offering.name }}</h3>
-          <p>{{ offering.description }}</p>
-        </router-link>
-
-        <router-link v-else :to="`/prestataire/prestation/${offering.id}`" class="offering-link">
-          <h3>{{ offering.name }}</h3>
-          <p>{{ offering.description }}</p>
-        </router-link>
-      </li>
-    </ul>
+    <div v-else class="row g-4">
+      <div v-for="offering in myOfferings" :key="offering.id" class="col-md-4">
+        <div class="card">
+          <img v-if="offering.image" class="card-img-top" :src="`/images/${offering.image}`" alt="">
+          <div class="card-body">
+            <h3>{{ offering.name }}</h3>
+            <p v-if="offering.description">{{ offering.description }}</p>
+            <router-link v-if="offeringTypeHandled[offering.type]" class="btn btn-info"
+                         :to="`/services/${offering.id}`">
+              Ouvrir
+            </router-link>
+            <router-link v-else class="btn btn-secondary" :to="`/prestataire/prestation/${offering.id}`">
+              Voir les besoins
+            </router-link>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.offerings-liste {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-.offering-carte {
-  border: 1px solid gray;
-  border-radius: 10px;
-  padding: 10px;
-}
-
-.offering-link {
-  text-decoration: none;
-  color: inherit;
-  display: block;
+img {
+  height: 170px;
+  object-fit: cover;
 }
 </style>
 

@@ -1,13 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import activitiesService from "../services/offering.service.js";
 import {compareStringValue} from "../utils/string.utils.js";
 import offeringService from "../services/offering.service.js";
 
-export const useActivityStore = defineStore('activities', () => {
+export const useOfferingStore = defineStore('offerings', () => {
 
     // 1. Les données : une ref par donnée, initialisée vide
-    const activities = ref([])
+    const offerings = ref([])
     const errors = ref(null);
 
     // 2. functions
@@ -22,16 +21,16 @@ export const useActivityStore = defineStore('activities', () => {
     }
 
     function reset() {
-        activities.value=[];
+        offerings.value=[];
         errors.value=null;
     }
 
-    async function loadActivities() {
-        let response = await activitiesService.getOfferings();
+    async function loadOfferings() {
+        let response = await offeringService.getOfferings();
         if (!treat(response)) {
             return false;
         }
-        activities.value = response.data;
+        offerings.value = response.data;
         return true;
     }
     async function modifyOfferingNeeds(id, listeIdsNeeds) {
@@ -40,15 +39,15 @@ export const useActivityStore = defineStore('activities', () => {
             return false
         }
 
-        const index = activities.value.findIndex(a => a.id === id)
+        const index = offerings.value.findIndex(a => a.id === id)
         if (index !== -1) {
-            activities.value[index] = response.data
+            offerings.value[index] = response.data
         }
 
         return true
     }
 
     // exprort
-    return { activities,  loadActivities, errors, reset, modifyOfferingNeeds}
+    return { offerings,  loadOfferings, errors, reset, modifyOfferingNeeds}
 })
 

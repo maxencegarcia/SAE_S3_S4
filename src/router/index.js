@@ -18,7 +18,7 @@ import OrgaUserView from '../views/OrgaUserView.vue'
 
 import ProviderView from '../views/provider/ProviderView.vue'
 import ParticipationPropositionView from '../views/provider/ParticipationPropositionView.vue'
-import EachProviderView from "../views/EachProviderView.vue";
+import EachProviderView from "../views/ProviderPublicView.vue";
 import ProviderOfferingNeedView from "../views/provider/ProviderOfferingNeedView.vue";
 import OfferingView from "../views/OfferingView.vue";
 

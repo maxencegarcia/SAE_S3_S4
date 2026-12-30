@@ -2,22 +2,22 @@
 import {computed, onMounted} from "vue";
 import {storeToRefs} from "pinia";
 import {useRoute} from "vue-router";
-import {useActivityStore} from "../../store/offering.store.js";
+import {useOfferingStore} from "../../store/offering.store.js";
 import {useNeedStore} from "../../store/need.store.js";
 
 const route = useRoute()
-const activityStore = useActivityStore()
+const offeringStore = useOfferingStore()
 const needsStore = useNeedStore()
-const { activities } = storeToRefs(activityStore)
+const { offerings } = storeToRefs(offeringStore)
 const { needs } = storeToRefs(needsStore)
 
 onMounted(async () => {
-  await activityStore.loadActivities()
+  await offeringStore.loadOfferings()
   await needsStore.loadServices()
 })
 
 const id = Number(route.params.id)
-const offering = computed(() => activities.value.find(a => a.id === id))
+const offering = computed(() => offerings.value.find(a => a.id === id))
 
 function isChecked(needId) {
   return offering.value?.needIds.includes(needId)
@@ -28,7 +28,7 @@ function toggleService(needId) {
   const newIds = currentIds.includes(needId)
       ? currentIds.filter(id => id !== needId)   // so c deja coché on retire
       : [...currentIds, needId]                   // si aps en,cire coché on add
-  activityStore.modifyOfferingNeeds(offering.value.id, newIds)
+  offeringStore.modifyOfferingNeeds(offering.value.id, newIds)
 }
 </script>
 
