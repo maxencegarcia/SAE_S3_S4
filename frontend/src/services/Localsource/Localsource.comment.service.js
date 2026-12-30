@@ -1,15 +1,15 @@
 import {comments as dataComments} from "../../data/comments.js";
-import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js";
+import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js";
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import {offeringType} from "../../constants/data-constants.js";
 import LocalSourceOfferingsService, {getOfferings} from "./Localsource.offering.service.js";
 
-const comments = load_from_local_storage(storageKeys.COMMENTS, dataComments);
+const comments = loadFromLocalStorage(storageKeys.COMMENTS, dataComments);
 
 let nextCommentId = comments.reduce((max, c) => Math.max(max, c.id), 0) + 1;
 
 function saveComments() {
-    save_to_local_storage(storageKeys.COMMENTS, comments);
+    saveToLocalStorage(storageKeys.COMMENTS, comments);
 }
 
 async function getCommentsOffering(offeringId) {

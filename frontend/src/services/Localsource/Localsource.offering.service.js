@@ -1,14 +1,14 @@
 import {offerings as dataOfferings, locations as dataLocations} from "../../data/offerings.js";
 import {participations as dataParticipation} from "../../data/users.js";
-import LocalsourceUserService from "./Localsource.user.service.js";
+import LocalsourceUserService, {internalGetCurrentUser} from "./Localsource.user.service.js";
 import {okResponse, errorResponse, isErrorResponse} from "../../utils/response.js";
 import {userRoles} from "../../constants/data-constants.js";
-import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
+import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
 import {computed} from "vue";
 
-const participations = load_from_local_storage(storageKeys.PARTICIPATIONS, dataParticipation)
-const offerings = load_from_local_storage(storageKeys.OFFERINGS, dataOfferings)
-const locations = load_from_local_storage(storageKeys.LOCATIONS, dataLocations)
+const participations = loadFromLocalStorage(storageKeys.PARTICIPATIONS, dataParticipation)
+const offerings = loadFromLocalStorage(storageKeys.OFFERINGS, dataOfferings)
+const locations = loadFromLocalStorage(storageKeys.LOCATIONS, dataLocations)
 
 // Anciennes données enregistrées dans le navigateur : serviceIds -> needIds
 offerings.forEach(o => {
@@ -18,15 +18,21 @@ offerings.forEach(o => {
 
 // À appeler après chaque modification du tableau correspondant
 function saveParticipations() {
-    save_to_local_storage(storageKeys.PARTICIPATIONS, participations)
+    saveToLocalStorage(storageKeys.PARTICIPATIONS, participations)
 }
 
 function saveOfferings() {
-    save_to_local_storage(storageKeys.OFFERINGS, offerings)
+    saveToLocalStorage(storageKeys.OFFERINGS, offerings)
 }
 
 function saveLocations() {
-    save_to_local_storage(storageKeys.LOCATIONS, locations)
+    saveToLocalStorage(storageKeys.LOCATIONS, locations)
+}
+
+function offeringIsAccessible(offering) {
+    const session = internalGetCurrentUser();
+    return (offering.isActive && offering.isPublic) || (session && (session.role === userRoles.ORGANIZER ||
+            session.role === userRoles.PROVIDER && session.id === offering.userId ));
 }
 
 export async function getLocations() {
@@ -34,7 +40,10 @@ export async function getLocations() {
 }
 
 export async function getOfferings() {
-    return okResponse(offerings.map(o => ({ ...o })));
+    return okResponse(offerings
+        .filter( o => (offeringIsAccessible(o)))
+        .map(o => ({ ...o }))
+    );
 }
 
 export async function getProviderOfferings() {

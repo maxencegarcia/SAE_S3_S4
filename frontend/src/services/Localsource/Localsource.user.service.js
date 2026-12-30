@@ -1,13 +1,13 @@
 import { users as dataUsers, bannedEmails as dataBannedEmails } from "../../data/users.js";
 import { userRoles, userStatus } from "../../constants/data-constants.js";
 import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
-import { load_from_local_storage, save_to_local_storage, storageKeys } from "../../utils/storage.js";
+import { loadFromLocalStorage, saveToLocalStorage, storageKeys } from "../../utils/storage.js";
 
-const users = load_from_local_storage(storageKeys.USERS, dataUsers);
-const bannedEmails = load_from_local_storage(storageKeys.BANNED_EMAILS, dataBannedEmails);
+const users = loadFromLocalStorage(storageKeys.USERS, dataUsers);
+const bannedEmails = loadFromLocalStorage(storageKeys.BANNED_EMAILS, dataBannedEmails);
 
 function saveBannedEmails() {
-    save_to_local_storage(storageKeys.BANNED_EMAILS, bannedEmails);
+    saveToLocalStorage(storageKeys.BANNED_EMAILS, bannedEmails);
 }
 
 // Comparaison insensible à la casse et aux espaces pour qu'on ne contourne pas le ban avec "Mail@X.com"
@@ -25,11 +25,24 @@ function isUserBanned(user) {
 }
 
 function saveUsers() {
-    save_to_local_storage(storageKeys.USERS, users);
+    saveToLocalStorage(storageKeys.USERS, users);
 }
 
 function nextUserId() {
     return users.reduce((max, u) => Math.max(max, Number(u.id)), 0) + 1
+}
+
+export function internalGetCurrentUser() {
+    const session = JSON.parse(localStorage.getItem(storageKeys.SESSION) || 'null');
+    if (!session)
+        return null;
+
+    const account = users.find(u => String(u.id) === String(session.id) && u.role === session.role);
+    if (!account || isUserBanned(account)) {
+        localStorage.removeItem('user');
+        return null;
+    }
+    return { ...session };
 }
 
 // Simule la lecture de la session par le serveur

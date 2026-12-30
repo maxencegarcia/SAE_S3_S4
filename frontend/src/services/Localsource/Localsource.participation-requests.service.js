@@ -6,14 +6,14 @@ import LocalsourceUserService from "./Localsource.user.service.js";
 import LocalSourceProviderService from "./LocalSource.provider.service.js";
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import {participationRequestStatus, userRoles} from "../../constants/data-constants.js";
-import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
+import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
 
-const participationRequests = load_from_local_storage(
+const participationRequests = loadFromLocalStorage(
     storageKeys.PARTICIPATION_REQUESTS,
     dataParticipationRequests
 );
 
-const participationRejections = load_from_local_storage(
+const participationRejections = loadFromLocalStorage(
     storageKeys.PARTICIPATION_REJECTIONS,
     dataParticipationRejections
 );
@@ -21,11 +21,11 @@ const participationRejections = load_from_local_storage(
 let nextActivityRequestId = participationRequests.length+1;
 
 function saveParticipationRequests() {
-    save_to_local_storage(storageKeys.PARTICIPATION_REQUESTS, participationRequests);
+    saveToLocalStorage(storageKeys.PARTICIPATION_REQUESTS, participationRequests);
 }
 
 function saveParticipationRejections() {
-    save_to_local_storage(storageKeys.PARTICIPATION_REJECTIONS, participationRejections);
+    saveToLocalStorage(storageKeys.PARTICIPATION_REJECTIONS, participationRejections);
 }
 
 async function checkOrganizer() {

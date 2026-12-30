@@ -1,11 +1,11 @@
 import {physicalVisits as dataPhysicalVisits} from "../../data/physical-visits.js"
-import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
+import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
 import {offeringType, userRoles} from "../../constants/data-constants.js";
 import LocalSourceOfferingsService from "./Localsource.offering.service.js"
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
 
-const physicalVisits = load_from_local_storage(storageKeys.PHYSICAL_VISITS, dataPhysicalVisits)
+const physicalVisits = loadFromLocalStorage(storageKeys.PHYSICAL_VISITS, dataPhysicalVisits)
 
 let CURRENT_PHYSICAL_VISIT_ID = physicalVisits.length+1;
 
@@ -54,7 +54,7 @@ async function createPhysicalVisit(offeringId, number) {
     }
 
     physicalVisits.push(physicalVisit);
-    save_to_local_storage(storageKeys.PHYSICAL_VISITS, physicalVisits);
+    saveToLocalStorage(storageKeys.PHYSICAL_VISITS, physicalVisits);
     return okResponse({...physicalVisit});
 }
 

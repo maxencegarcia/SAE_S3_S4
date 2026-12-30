@@ -1,4 +1,4 @@
-export function load_from_local_storage(key, defaultValue) {
+export function loadFromLocalStorage(key, defaultValue) {
     try {
         const saved = localStorage.getItem(key)
         return saved ? JSON.parse(saved) : structuredClone(defaultValue)
@@ -25,7 +25,7 @@ export const storageKeys = Object.freeze({
     COMMENTS : "comments"
 });
 
-export function save_to_local_storage(key, value) {
+export function saveToLocalStorage(key, value) {
     localStorage.setItem(key, JSON.stringify(value))
 }
 

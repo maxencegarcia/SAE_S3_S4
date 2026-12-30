@@ -2,12 +2,12 @@ import {providers as dataProviders} from "../../data/providers.js";
 import {isErrorResponse, okResponse} from "../../utils/response.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
 import {userStatus, userRoles} from "../../constants/data-constants.js";
-import {load_from_local_storage, save_to_local_storage, storageKeys} from "../../utils/storage.js"
+import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
 
-const providers = load_from_local_storage(storageKeys.PROVIDERS, dataProviders);
+const providers = loadFromLocalStorage(storageKeys.PROVIDERS, dataProviders);
 
 function saveProviders() {
-    save_to_local_storage(storageKeys.PROVIDERS, providers);
+    saveToLocalStorage(storageKeys.PROVIDERS, providers);
 }
 
 async function getProviders() {

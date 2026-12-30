@@ -18,6 +18,7 @@ const offeringComponents = {
   [offeringType.PHYSICAL_VISITS_COUNT]: PhysicalVisitsView,
   [offeringType.COMMENTS] : CommentsView
 }
+
 </script>
 
 <template>

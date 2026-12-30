@@ -8,28 +8,28 @@ import {
 import LocalsourceUserService from './Localsource.user.service.js'
 import { okResponse, errorResponse } from '../../utils/response.js'
 import { userRoles, userStatus } from '../../constants/data-constants.js'
-import { load_from_local_storage, save_to_local_storage, storageKeys } from '../../utils/storage.js'
+import { loadFromLocalStorage, saveToLocalStorage, storageKeys } from '../../utils/storage.js'
 
 // the tickets for sale are never modified, a plain copy is enough
 const billets = structuredClone(dataBillets)
 
 // working copies: local storage if it exists, otherwise a copy of the base data
 // the cart stays a ref so that the cart counter (CartButton) is reactive
-const panier = ref(load_from_local_storage(storageKeys.CART, dataPanier))
-const commandes = load_from_local_storage(storageKeys.ORDERS, dataCommandes)
-const mailsEnvoyes = load_from_local_storage(storageKeys.SENT_EMAILS, dataMailsEnvoyes)
+const panier = ref(loadFromLocalStorage(storageKeys.CART, dataPanier))
+const commandes = loadFromLocalStorage(storageKeys.ORDERS, dataCommandes)
+const mailsEnvoyes = loadFromLocalStorage(storageKeys.SENT_EMAILS, dataMailsEnvoyes)
 
 // to call after each modification
 function saveCart() {
-    save_to_local_storage(storageKeys.CART, panier.value)
+    saveToLocalStorage(storageKeys.CART, panier.value)
 }
 
 function saveOrders() {
-    save_to_local_storage(storageKeys.ORDERS, commandes)
+    saveToLocalStorage(storageKeys.ORDERS, commandes)
 }
 
 function saveSentEmails() {
-    save_to_local_storage(storageKeys.SENT_EMAILS, mailsEnvoyes)
+    saveToLocalStorage(storageKeys.SENT_EMAILS, mailsEnvoyes)
 }
 
 function getUser() {
