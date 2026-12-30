@@ -30,6 +30,7 @@ import OrganizerParticipationRequestReject from '../views/organizer/OrganizerPar
 import { userRoles } from '../constants/data-constants.js'
 import UserService from '../services/user.service.js'
 import {isErrorResponse} from "../utils/response.js";
+import OrganizerEditEventView from "../views/organizer/OrganizerEditEventView.vue";
 
 
 const router = createRouter({
@@ -159,6 +160,13 @@ const router = createRouter({
             component: OrganizerLayout,
             children: [
                 { path: '', component: OrganizerParticipationRequestReject }
+            ]
+        },
+        {
+            path : "/organisateur/evenement",
+            component : OrganizerLayout,
+            children : [
+                {path : '', component: OrganizerEditEventView}
             ]
         }
     ]

@@ -8,6 +8,7 @@ export function loadFromLocalStorage(key, defaultValue) {
 }
 
 export const storageKeys = Object.freeze({
+    EVENT : 'event',
     USERS: 'users',
     BANNED_EMAILS: 'bannedEmails',
     PROVIDERS: 'providers',

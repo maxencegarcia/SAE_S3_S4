@@ -6,6 +6,7 @@
       <li><a href="#" @click.prevent="deconnexion">Deconnexion</a></li>
       <li> <router-link to="/organisateur/demandes-prestation"> Demandes de participation </router-link> </li>
       <li> <router-link to="/organisateur/utilisateurs"> Vue des utilisateurs enregistrés </router-link> </li>
+      <li> <router-link to="/organisateur/evenement"> Modifier la page d'accueuil </router-link> </li>
     </ul>
 
     <main class="page-main">

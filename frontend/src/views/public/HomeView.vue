@@ -1,3 +1,26 @@
+<script setup>
+
+import {onMounted, ref} from "vue";
+import EventService from "../../services/event.service.js";
+import {isErrorResponse} from "../../utils/response.js";
+import HtmlContent from "../../components/HtmlContent.vue";
+
+const loadFailed = ref(false);
+const event = ref(null);
+
+onMounted(async function() {
+  const loadResponse = await EventService.getEvent();
+  if (isErrorResponse(loadResponse)) {
+    loadFailed.value = true;
+    return;
+  }
+
+  event.value = loadResponse.data;
+})
+
+
+</script>
+
 <template>
   <section class="home-hero container">
     <div class="hero-inner">
@@ -6,25 +29,27 @@
         <span class="label-text">Événements & Culture</span>
       </div>
 
-      <div class="hero-heading">
-        <h1 class="hero-title">Game Award<br><em>Édition 2026</em></h1>
-        <p class="hero-sub">l'excellence du jeu vidéo</p>
-      </div>
+      <template v-if="event">
+        <h1 class="hero-title">{{ event.title }}</h1>
+        <HtmlContent class="hero-desc" :html="event.presentation" />
+      </template>
 
-      <div class="hero-bottom">
+      <template v-else-if="loadFailed">
+        <h1 class="hero-title">Game Award</h1>
         <p class="hero-desc">
           Découvrez les jeux qui ont marqué l'année, les talents qui les ont façonnés et les récompenses qui célèbrent le meilleur de l'industrie vidéoludique.
         </p>
-        <RouterLink to="/prestations" class="hero-btn">
-          Accéder aux prestataires
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6"/>
-          </svg>
-        </RouterLink>
-      </div>
+      </template>
+
+      <RouterLink to="/prestations" class="hero-btn">
+        Accéder aux prestataires
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </RouterLink>
     </div>
 
     <div class="hero-deco" aria-hidden="true">
@@ -81,12 +106,6 @@
 }
 
 /* ── Titre ── */
-.hero-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .hero-title {
   font-size: clamp(2.8rem, 7vw, 5rem);
   font-weight: 900;
