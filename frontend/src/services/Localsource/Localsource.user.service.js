@@ -53,7 +53,10 @@ async function getCurrentUser() {
 
 
     const account = users.find(u => String(u.id) === String(session.id) && u.role === session.role);
-    if (account && isUserBanned(account)) {
+    if (!account)
+        return errorResponse(401, "Aucun utilisateur connecté");
+
+    if (isUserBanned(account)) {
         localStorage.removeItem('user')
         return errorResponse(401, "Session expirée");
     }
