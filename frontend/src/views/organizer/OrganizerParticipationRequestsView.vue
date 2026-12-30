@@ -27,7 +27,7 @@ onMounted(async () => {
       </div>
 
       <div class="actions">
-        <router-link :to="`/organisateur/demandes-prestation/details/${request.id}`" class="btn btn-primary">
+        <router-link :to="`/organisateur/demandes-participation/${request.id}`" class="btn btn-primary">
           Détails
         </router-link>
       </div>

@@ -42,7 +42,7 @@ const canManage = computed(() => user.value?.role === userRoles.ORGANIZER
 const canReserve = computed(() => !canManage.value);
 
 const backLink = computed(() => canManage.value && user.value.role === userRoles.PROVIDER
-    ? '/prestataire' : `/prestations/prestataire/${props.offering.userId}`);
+    ? '/prestataire' : `/prestataires/${props.offering.userId}`);
 
 async function loadTimeSlots() {
   const response = await TimeSlotService.getTimeSlots(props.offering.id);

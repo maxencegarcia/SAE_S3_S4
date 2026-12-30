@@ -19,7 +19,7 @@ const backLinks = {
   [userRoles.ORGANIZER]: '/organisateur',
 }
 
-const backLink = computed(() => backLinks[userRole.value] ?? `/prestations/prestataire/${props.offering.userId}`);
+const backLink = computed(() => backLinks[userRole.value] ?? `/prestataires/${props.offering.userId}`);
 
 const userRole = ref(null);
 const comments = ref([]);

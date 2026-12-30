@@ -10,7 +10,7 @@ import CartButton from '../components/CartButton.vue'
       <li>
         <router-link to="/login">Login</router-link>
         <router-link to="/register">Register</router-link>
-        <router-link to="/demande-prestation">proposer sa prestation</router-link>
+        <router-link to="/demande-participation">proposer sa prestation</router-link>
       </li>
       <li class="cart-item"><CartButton /></li>
     </ul>

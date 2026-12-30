@@ -41,7 +41,7 @@ onMounted(async function() {
         </p>
       </template>
 
-      <RouterLink to="/prestations" class="hero-btn">
+      <RouterLink to="/prestataires" class="hero-btn">
         Accéder aux prestataires
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2.5"

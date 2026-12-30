@@ -26,7 +26,7 @@ const offerings = computed(() => offeringStore.offerings.filter(o => o.userId ==
 
 <template>
   <div class="d-flex flex-column gap-3 w-100">
-    <router-link class="btn btn-warning align-self-start" to="/prestations">Retour</router-link>
+    <router-link class="btn btn-warning align-self-start" to="/prestataires">Retour</router-link>
 
     <div v-if="provider" class="card">
       <div class="card-body">

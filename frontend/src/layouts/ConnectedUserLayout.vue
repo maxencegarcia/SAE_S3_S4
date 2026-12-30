@@ -11,7 +11,7 @@ async function deconnexion() {
 function gerercompte() {
   const user = JSON.parse(localStorage.getItem('user') || 'null')
   const id = user.id
-  router.push(`/account/${id}`)
+  router.push("/account")
 }
 </script>
 <template>
@@ -21,7 +21,7 @@ function gerercompte() {
       <li><input type="search" placeholder="Rechercher…"></li>
       <li><router-link to="/billetterie">Billetterie</router-link></li>
       <li>
-        <router-link to="/demande-prestation">proposer sa prestation</router-link>
+        <router-link to="/demande-participation">proposer sa prestation</router-link>
         <!-- <ul class="dropdown">
           <li>Register</li>
         </ul> -->

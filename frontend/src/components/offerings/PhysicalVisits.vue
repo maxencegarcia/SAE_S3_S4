@@ -22,7 +22,7 @@ const isProviderConnected = ref(false)
 const visitNumber = ref(1);
 
 const backLink = computed(() =>
-    isProviderConnected.value ? '/prestataire' : `/prestations/prestataire/${props.offering.userId}`)
+    isProviderConnected.value ? '/prestataire' : `/prestataires/${props.offering.userId}`)
 
 async function computeCanAdd() {
   const response = await UserService.getCurrentUser();
