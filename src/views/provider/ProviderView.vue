@@ -19,8 +19,9 @@ onMounted(async () => {
   await activityStore.loadActivities()
 })
 
-const offeringTypeRouteMap = {
-  [offeringType.PHYSICAL_VISITS_COUNT] : 'physical-visits'
+const offeringTypeHandled = {
+  [offeringType.PHYSICAL_VISITS_COUNT] : true,
+  [offeringType.COMMENTS] : true
 }
 
 </script>
@@ -34,7 +35,7 @@ const offeringTypeRouteMap = {
 
     <ul v-else class="offerings-liste">
       <li v-for="offering in myOfferings" :key="offering.id" class="offering-carte">
-        <router-link v-if="offeringTypeRouteMap[offering.type]"
+        <router-link v-if="offeringTypeHandled[offering.type]"
                      :to="{ name: 'offering', params: { offeringId: offering.id } }"
                      class="offering-link">
           <h3>{{ offering.name }}</h3>

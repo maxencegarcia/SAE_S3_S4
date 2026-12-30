@@ -22,6 +22,7 @@ export const storageKeys = Object.freeze({
     SESSION: 'user',
     NEEDS: 'need',
     PHYSICAL_VISITS: 'physicalVisits',
+    COMMENTS : "comments"
 });
 
 export function save_to_local_storage(key, value) {

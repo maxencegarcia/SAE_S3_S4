@@ -18,7 +18,7 @@ export const participationRequestStatus = Object.freeze({
 export const offeringType = Object.freeze({
     TIMESLOT: "timeSlot",
     SALE: "sale",
-    GUESTBOOK: "guestBook",
+    COMMENTS: "guestBook",
     PHYSICAL_VISITS_COUNT: "physicalVisitsCount",
 });
 
