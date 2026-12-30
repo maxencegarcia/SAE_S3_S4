@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+ignore
 
 # Editor directories and files
 .vscode/*
@@ -23,3 +24,5 @@ backend/.env
 *.njsproj
 *.sln
 *.sw?
+
+.env
