@@ -1,9 +1,19 @@
 const express = require("express")
 const cors = require("cors");
+const { notFound, errorHandler } = require("./middleware/errorHandler")
 
 const app = express()
+const port = Number(process.env.PORT) || 3000
 
 app.use(cors({ origin: 'http://localhost:5173' }))
 app.use(express.json())
+app.use((req, res, next) => {
+    req.body ??= {}
+    next()
+})
 
-app.listen(3000, () => console.log('API sur http://localhost:3000'))
+
+app.use(notFound)
+app.use(errorHandler)
+
+app.listen(port, () => console.log(`API sur http://localhost:${port} (Swagger : /api-docs)`))
