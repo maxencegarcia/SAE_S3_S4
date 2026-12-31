@@ -1,9 +1,14 @@
+const fs = require("node:fs")
+const path = require("node:path")
 const express = require("express")
 const cors = require("cors");
+const swaggerUi = require("swagger-ui-express")
+const YAML = require("yaml")
 const { notFound, errorHandler } = require("./middleware/errorHandler")
 
 const app = express()
 const port = Number(process.env.PORT) || 3000
+const swaggerDocument = YAML.parse(fs.readFileSync(path.join(__dirname, "docs/swagger.yaml"), "utf8"))
 
 app.use(cors({ origin: 'http://localhost:5173' }))
 app.use(express.json())
@@ -12,6 +17,7 @@ app.use((req, res, next) => {
     next()
 })
 
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 app.use("/api/auth", require("./routes/auth"))
 app.use("/api/providers", require("./routes/provider"))
 // app.use("/api/offerings", require("./routes/offering"))

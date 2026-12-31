@@ -1,0 +1,684 @@
+openapi: 3.0.3
+info:
+  title: API SAE S3/S4 - Convention de jeux vidéo
+  version: 1.1.0
+  description: |
+    Pour tester une route protégée : appeler `POST /auth/login`, copier le `sessionId` renvoyé,
+    puis le coller dans **Authorize**. Il sera ajouté à l'URL (`?session=...`).
+
+    Comptes de test : `presta` / `mdp` (prestataire), `orga` / `mdp` (organisateur), `user` / `user` (utilisateur).
+
+    Toutes les réponses ont le même format : `{ error: 0, status, data: { ... } }` en cas de succès,
+    `{ error: 1, status, data: "message" }` en cas d'erreur.
+servers:
+  - url: /api
+tags:
+  - name: Authentification
+  - name: Utilisateurs
+  - name: Prestataires
+  - name: Emplacements
+  - name: Services
+  - name: Créneaux
+
+paths:
+  /auth/login:
+    post:
+      tags: [Authentification]
+      summary: Se connecter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginInput' }
+            example: { login: presta, password: mdp }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/register:
+    post:
+      tags: [Authentification]
+      summary: S'inscrire (rôle user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountInput' }
+            example: { login: nouveau, password: motdepasse, email: nouveau@mail.com }
+      responses:
+        '201': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /auth/logout:
+    post:
+      tags: [Authentification]
+      summary: Se déconnecter
+      security: [{ session: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Empty' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /users:
+    get:
+      tags: [Utilisateurs]
+      summary: Lister les comptes (organisateur)
+      security: [{ session: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Users' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/{id}:
+    get:
+      tags: [Utilisateurs]
+      summary: Consulter un compte
+      description: Accessible au titulaire du compte et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur, schema: { type: integer, minimum: 1 }, example: 10 }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Utilisateurs]
+      summary: Modifier un compte
+      description: Accessible au titulaire du compte et aux organisateurs. Les champs absents ne sont pas modifiés.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur, schema: { type: integer, minimum: 1 }, example: 10 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountPatch' }
+            example: { email: lea2@mail.com }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Utilisateurs]
+      summary: Supprimer un compte
+      description: Accessible au titulaire du compte et aux organisateurs. Supprime aussi ses réservations et, pour un prestataire, sa fiche et ses services.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur, schema: { type: integer, minimum: 1 }, example: 10 }
+      responses:
+        '200': { $ref: '#/components/responses/Deleted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/{id}/ban:
+    put:
+      tags: [Utilisateurs]
+      summary: Bannir un compte (organisateur)
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur, schema: { type: integer, minimum: 1 }, example: 10 }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Utilisateurs]
+      summary: Débannir un compte (organisateur)
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur, schema: { type: integer, minimum: 1 }, example: 10 }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /providers:
+    get:
+      tags: [Prestataires]
+      summary: Lister les prestataires dont le compte est actif
+      responses:
+        '200': { $ref: '#/components/responses/Providers' }
+    post:
+      tags: [Prestataires]
+      summary: Créer un prestataire et son compte (organisateur)
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProviderInput' }
+            example: { login: figurines, password: motdepasse, email: contact@figurines.fr, name: Figurines et Cie, presentation: <p>Vente de figurines.</p> }
+      responses:
+        '201': { $ref: '#/components/responses/Provider' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /providers/{id}:
+    get:
+      tags: [Prestataires]
+      summary: Consulter un prestataire
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur prestataire, schema: { type: integer, minimum: 1 }, example: 3 }
+      responses:
+        '200': { $ref: '#/components/responses/Provider' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Prestataires]
+      summary: Modifier la fiche d'un prestataire
+      description: Accessible au prestataire concerné et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur prestataire, schema: { type: integer, minimum: 1 }, example: 3 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProviderPatch' }
+            example: { presentation: <p>Nouvelle présentation</p> }
+      responses:
+        '200': { $ref: '#/components/responses/Provider' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Prestataires]
+      summary: Supprimer un prestataire, son compte et ses services (organisateur)
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'utilisateur prestataire, schema: { type: integer, minimum: 1 }, example: 3 }
+      responses:
+        '200': { $ref: '#/components/responses/Deleted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /locations:
+    get:
+      tags: [Emplacements]
+      summary: Lister les emplacements et leur prestataire
+      description: Le champ `provider` vaut null si l'emplacement est libre.
+      responses:
+        '200': { $ref: '#/components/responses/Locations' }
+  /locations/{id}:
+    patch:
+      tags: [Emplacements]
+      summary: Renommer un emplacement ou y placer un prestataire (organisateur)
+      description: Le champ `providerId` place le prestataire en le retirant de son ancien emplacement, null libère l'emplacement.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de l'emplacement, schema: { type: integer, minimum: 1 }, example: 2 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LocationPatch' }
+            example: { providerId: null }
+      responses:
+        '200': { $ref: '#/components/responses/Location' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /needs:
+    get:
+      tags: [Services]
+      summary: Lister les besoins logistiques
+      responses:
+        '200': { $ref: '#/components/responses/Needs' }
+  /offerings/{id}/time-slots:
+    get:
+      tags: [Créneaux]
+      summary: Lister les créneaux (services timeSlot)
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/TimeSlots' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Créneaux]
+      summary: Ajouter un créneau
+      description: Accessible au prestataire concerné et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TimeSlotInput' }
+            example: { startAt: '2026-12-12T14:00:00Z', endAt: '2026-12-12T14:30:00Z', capacity: 2 }
+      responses:
+        '201': { $ref: '#/components/responses/TimeSlot' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /time-slots/{id}:
+    patch:
+      tags: [Créneaux]
+      summary: Modifier un créneau
+      description: Accessible au prestataire concerné et aux organisateurs. La capacité ne peut pas descendre sous le nombre de réservations.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du créneau, schema: { type: integer, minimum: 1 }, example: 2 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TimeSlotPatch' }
+            example: { capacity: 4 }
+      responses:
+        '200': { $ref: '#/components/responses/TimeSlot' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Créneaux]
+      summary: Supprimer un créneau et ses réservations
+      description: Accessible au prestataire concerné et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du créneau, schema: { type: integer, minimum: 1 }, example: 2 }
+      responses:
+        '200': { $ref: '#/components/responses/Deleted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /time-slots/{id}/reservations:
+    get:
+      tags: [Créneaux]
+      summary: Lister les inscrits d'un créneau
+      description: Accessible au prestataire concerné et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du créneau, schema: { type: integer, minimum: 1 }, example: 2 }
+      responses:
+        '200': { $ref: '#/components/responses/TimeSlotReservations' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Créneaux]
+      summary: Réserver des places, avec ou sans compte
+      description: Sans session, `name` et `email` sont obligatoires. Avec une session, ils valent par défaut le login et l'email du compte, et une seule réservation est possible par créneau.
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du créneau, schema: { type: integer, minimum: 1 }, example: 2 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReservationInput' }
+            example: { name: Zoé Martin, email: zoe@mail.com, nbSeats: 2 }
+      responses:
+        '201': { $ref: '#/components/responses/Reservation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /reservations:
+    get:
+      tags: [Créneaux]
+      summary: Lister mes réservations
+      security: [{ session: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Reservations' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /reservations/{id}:
+    delete:
+      tags: [Créneaux]
+      summary: Annuler une réservation
+      description: Accessible à l'inscrit connecté, au prestataire concerné et aux organisateurs. Une réservation faite sans compte ne peut être annulée que par ces deux derniers.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id de la réservation, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Deleted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: query
+      name: session
+      description: sessionId renvoyé par POST /auth/login
+
+  responses:
+    Session:
+      description: Utilisateur connecté et identifiant de session
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { session: { $ref: '#/components/schemas/Session' } } }
+    User:
+      description: Le compte
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { user: { $ref: '#/components/schemas/User' } } }
+    Provider:
+      description: Le prestataire
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { provider: { $ref: '#/components/schemas/Provider' } } }
+    Location:
+      description: L'emplacement
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { location: { $ref: '#/components/schemas/Location' } } }
+    TimeSlot:
+      description: Le créneau
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { timeSlot: { $ref: '#/components/schemas/TimeSlot' } } }
+    Reservation:
+      description: La réservation
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { reservation: { $ref: '#/components/schemas/Reservation' } } }
+    Users:
+      description: Les comptes
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { users: { type: array, items: { $ref: '#/components/schemas/User' } } } }
+    Providers:
+      description: Les prestataires, triés par nom
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { providers: { type: array, items: { $ref: '#/components/schemas/Provider' } } } }
+    Locations:
+      description: Les emplacements
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { locations: { type: array, items: { $ref: '#/components/schemas/Location' } } } }
+    Needs:
+      description: Les besoins
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { needs: { type: array, items: { $ref: '#/components/schemas/Need' } } } }
+    TimeSlots:
+      description: Par ordre chronologique
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { timeSlots: { type: array, items: { $ref: '#/components/schemas/TimeSlot' } } } }
+    Reservations:
+      description: Par ordre chronologique
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { reservations: { type: array, items: { $ref: '#/components/schemas/Reservation' } } } }
+    TimeSlotReservations:
+      description: Par ordre d'inscription
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { reservations: { type: array, items: { $ref: '#/components/schemas/TimeSlotReservation' } } } }
+    Deleted:
+      description: Suppression effectuée
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200 }
+              data: { type: object, properties: { id: { type: integer } } }
+    Empty:
+      description: Opération effectuée
+      content:
+        application/json:
+          example: { error: 0, status: 200, data: null }
+    BadRequest:
+      description: Champ manquant ou invalide, ou service d'un autre type
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: 1, status: 400, data: "Identifiant invalide" }
+    Unauthorized:
+      description: Identifiants incorrects, ou session manquante ou invalide
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: 1, status: 401, data: "Session manquante" }
+    Forbidden:
+      description: Droits insuffisants, ou compte non actif
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: 1, status: 403, data: "Accès refusé" }
+    NotFound:
+      description: Ressource introuvable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: 1, status: 404, data: "Aucun service portant l'id 99" }
+    Conflict:
+      description: Incompatible avec l'état actuel (doublon, créneau complet...)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: 1, status: 409, data: "Ce créneau est complet" }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: integer, example: 1 }
+        status: { type: integer }
+        data: { type: string, description: Message d'erreur }
+
+    Session:
+      type: object
+      properties:
+        id: { type: integer }
+        login: { type: string }
+        role: { type: string, enum: [organizer, provider, user] }
+        sessionId: { type: string }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        login: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [organizer, provider, user] }
+        status: { type: string, enum: [registered, pending, banned] }
+    Provider:
+      type: object
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        image: { type: string, nullable: true }
+        presentation: { type: string, nullable: true, description: HTML }
+        locationId: { type: integer, nullable: true }
+    Location:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        provider: { type: object, nullable: true, properties: { userId: { type: integer }, name: { type: string }, image: { type: string, nullable: true } } }
+    Need:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    TimeSlot:
+      type: object
+      properties:
+        id: { type: integer }
+        offeringId: { type: integer }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        capacity: { type: integer, minimum: 1 }
+        remaining: { type: integer, minimum: 0 }
+    Reservation:
+      type: object
+      properties:
+        id: { type: integer }
+        timeSlotId: { type: integer }
+        userId: { type: integer, nullable: true, description: null si réservé sans compte }
+        name: { type: string }
+        email: { type: string }
+        nbSeats: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        offeringId: { type: integer }
+        offeringName: { type: string }
+    TimeSlotReservation:
+      type: object
+      properties:
+        id: { type: integer }
+        timeSlotId: { type: integer }
+        userId: { type: integer, nullable: true, description: null si réservé sans compte }
+        name: { type: string }
+        email: { type: string }
+        nbSeats: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+    LoginInput:
+      type: object
+      required: [login, password]
+      properties:
+        login: { type: string }
+        password: { type: string, format: password }
+    AccountInput:
+      type: object
+      required: [login, password, email]
+      properties:
+        login: { type: string }
+        password: { type: string, format: password }
+        email: { type: string }
+    AccountPatch:
+      type: object
+      properties:
+        login: { type: string }
+        password: { type: string, format: password }
+        email: { type: string }
+    ProviderInput:
+      type: object
+      required: [login, password, email, name]
+      properties:
+        login: { type: string }
+        password: { type: string, format: password }
+        email: { type: string }
+        name: { type: string }
+        image: { type: string, nullable: true }
+        presentation: { type: string, nullable: true, description: HTML }
+        locationId: { type: integer, nullable: true }
+    ProviderPatch:
+      type: object
+      properties:
+        name: { type: string }
+        image: { type: string, nullable: true }
+        presentation: { type: string, nullable: true, description: HTML }
+    LocationPatch:
+      type: object
+      properties:
+        name: { type: string }
+        providerId: { type: integer, nullable: true }
+    TimeSlotInput:
+      type: object
+      required: [startAt, endAt, capacity]
+      properties:
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        capacity: { type: integer, minimum: 1 }
+    TimeSlotPatch:
+      type: object
+      properties:
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        capacity: { type: integer, minimum: 1 }
+    ReservationInput:
+      type: object
+      properties:
+        name: { type: string, description: Obligatoire sans session }
+        email: { type: string, description: Obligatoire sans session }
+        nbSeats: { type: integer, minimum: 1, default: 1 }
