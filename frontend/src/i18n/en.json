@@ -37,7 +37,12 @@
     "seePage": "View page",
     "offerings": "Services",
     "noOffering": "This exhibitor does not offer any service yet.",
-    "seeOffering": "View this service"
+    "seeOffering": "View this service",
+    "name": "Name",
+    "locations": "Locations",
+    "search": "Search",
+    "reset": "Reset",
+    "noResult": "No provider matches your search."
   },
   "offering": {
     "notFound": "Service not found."
@@ -216,5 +221,11 @@
     "myReservationsFailed": "Error while loading your bookings",
     "reserveFailed": "Error while booking",
     "cancelReservationFailed": "Error while cancelling the booking"
+  },
+  "offeringTypes": {
+    "timeSlot": "Bookable time slots",
+    "sale": "Sale",
+    "guestBook": "Guest book",
+    "physicalVisitsCount": "Visitor counter"
   }
 }

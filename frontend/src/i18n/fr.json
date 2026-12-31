@@ -37,7 +37,12 @@
     "seePage": "Voir sa page",
     "offerings": "Services proposés",
     "noOffering": "Ce prestataire ne propose aucun service pour le moment.",
-    "seeOffering": "Voir ce service"
+    "seeOffering": "Voir ce service",
+    "name": "Nom",
+    "locations": "Emplacements",
+    "search": "Rechercher",
+    "reset": "Réinitialiser",
+    "noResult": "Aucun prestataire ne correspond à votre recherche."
   },
   "offering": {
     "notFound": "Service introuvable."
@@ -216,5 +221,11 @@
     "myReservationsFailed": "Erreur lors de la lecture de vos réservations",
     "reserveFailed": "Erreur lors de la réservation",
     "cancelReservationFailed": "Erreur lors de l'annulation de la réservation"
+  },
+  "offeringTypes": {
+    "timeSlot": "Créneaux à réserver",
+    "sale": "Vente",
+    "guestBook": "Livre d'or",
+    "physicalVisitsCount": "Comptage de visites"
   }
 }
