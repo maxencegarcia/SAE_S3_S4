@@ -1,17 +1,19 @@
 <script setup>
 import CartButton from '../components/CartButton.vue'
+import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 </script>
 <template>
   <div class="app-shell">
     <ul class="customised-nav-bar">
-      <li><router-link to="/">Accueil</router-link></li>
-      <li><input type="search" placeholder="Rechercher…"></li>
-      <li><router-link to="/billetterie">Billetterie</router-link></li>
+      <li><router-link to="/">{{ $t('nav.home') }}</router-link></li>
+      <li><input type="search" :placeholder="$t('nav.search')"></li>
+      <li><router-link to="/billetterie">{{ $t('nav.ticketing') }}</router-link></li>
       <li>
-        <router-link to="/login">Login</router-link>
-        <router-link to="/register">Register</router-link>
-        <router-link to="/demande-participation">proposer sa prestation</router-link>
+        <router-link to="/login">{{ $t('nav.login') }}</router-link>
+        <router-link to="/register">{{ $t('nav.register') }}</router-link>
+        <router-link to="/demande-participation">{{ $t('nav.participate') }}</router-link>
       </li>
+      <li><LanguageSwitcher /></li>
       <li class="cart-item"><CartButton /></li>
     </ul>
 

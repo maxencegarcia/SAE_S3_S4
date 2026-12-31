@@ -1,9 +1,10 @@
 <template>
   <div class="app-shell">
     <ul class="customised-nav-bar">
-      <li><router-link to="/prestataire">Accueil</router-link></li>
-      <li><input type="search" placeholder="Rechercher…"></li>
-      <li><a href="#" @click.prevent="deconnexion">Déconnexion</a></li>
+      <li><router-link to="/prestataire">{{ $t('nav.home') }}</router-link></li>
+      <li><input type="search" :placeholder="$t('nav.search')"></li>
+      <li><a href="#" @click.prevent="deconnexion">{{ $t('nav.logout') }}</a></li>
+      <li><LanguageSwitcher /></li>
     </ul>
 
     <main class="page-main">
@@ -66,6 +67,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import UserService from '../services/user.service.js'
+import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 const router = useRouter()
 
 async function deconnexion() {

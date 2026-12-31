@@ -1,12 +1,13 @@
 <template>
   <div class="app-shell">
     <ul class="customised-nav-bar">
-      <li><router-link to="/organisateur">Accueil</router-link></li>
-      <li><input type="search" placeholder="Rechercher…"></li>
-      <li><a href="#" @click.prevent="deconnexion">Deconnexion</a></li>
-      <li> <router-link to="/organisateur/demandes-participation"> Demandes de participation </router-link> </li>
-      <li> <router-link to="/organisateur/utilisateurs"> Vue des utilisateurs enregistrés </router-link> </li>
-      <li> <router-link to="/organisateur/evenement"> Modifier la page d'accueil </router-link> </li>
+      <li><router-link to="/organisateur">{{ $t('nav.home') }}</router-link></li>
+      <li><input type="search" :placeholder="$t('nav.search')"></li>
+      <li><a href="#" @click.prevent="deconnexion">{{ $t('nav.logout') }}</a></li>
+      <li> <router-link to="/organisateur/demandes-participation"> {{ $t('nav.participationRequests') }} </router-link> </li>
+      <li> <router-link to="/organisateur/utilisateurs"> {{ $t('nav.users') }} </router-link> </li>
+      <li> <router-link to="/organisateur/evenement"> {{ $t('nav.editHome') }} </router-link> </li>
+      <li><LanguageSwitcher /></li>
     </ul>
 
     <main class="page-main">
@@ -69,6 +70,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import UserService from '../services/user.service.js'
+import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 const router = useRouter()
 
 async function deconnexion() {

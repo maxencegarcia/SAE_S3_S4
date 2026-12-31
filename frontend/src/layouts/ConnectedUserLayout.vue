@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import CartButton from '../components/CartButton.vue'
+import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import UserService from '../services/user.service.js'
 const router = useRouter()
 async function deconnexion() {
@@ -17,18 +18,19 @@ function gerercompte() {
 <template>
   <div class="app-shell">
     <ul class="customised-nav-bar">
-      <li><router-link to="/">Accueil</router-link></li>
-      <li><input type="search" placeholder="Rechercher…"></li>
-      <li><router-link to="/billetterie">Billetterie</router-link></li>
+      <li><router-link to="/">{{ $t('nav.home') }}</router-link></li>
+      <li><input type="search" :placeholder="$t('nav.search')"></li>
+      <li><router-link to="/billetterie">{{ $t('nav.ticketing') }}</router-link></li>
       <li>
-        <router-link to="/demande-participation">proposer sa prestation</router-link>
+        <router-link to="/demande-participation">{{ $t('nav.participate') }}</router-link>
         <!-- <ul class="dropdown">
           <li>Register</li>
         </ul> -->
       </li>
-      <li><a href="#" @click.prevent="deconnexion">Disconect</a></li>
-      <li><a href="#" @click.prevent="gerercompte">Gerrer mon compte</a></li>
+      <li><a href="#" @click.prevent="deconnexion">{{ $t('nav.logout') }}</a></li>
+      <li><a href="#" @click.prevent="gerercompte">{{ $t('nav.account') }}</a></li>
 
+      <li><LanguageSwitcher /></li>
       <li class="cart-item"><CartButton /></li>
     </ul>
 

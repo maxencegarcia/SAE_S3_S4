@@ -25,7 +25,8 @@ export const storageKeys = Object.freeze({
     PHYSICAL_VISITS: 'physicalVisits',
     COMMENTS : "comments",
     TIME_SLOTS: 'timeSlots',
-    TIME_SLOT_RESERVATIONS: 'timeSlotReservations'
+    TIME_SLOT_RESERVATIONS: 'timeSlotReservations',
+    LOCALE: 'locale'
 });
 
 export function saveToLocalStorage(key, value) {
