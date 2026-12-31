@@ -26,6 +26,6 @@ const offeringComponents = {
 <template>
   <component v-if="offering && offeringComponents[offering.type]"
              :is="offeringComponents[offering.type]" :offering="offering" />
-  <p v-else class="text-muted fst-italic">Service introuvable.</p>
+  <p v-else class="text-muted fst-italic">{{ $t('offering.notFound') }}</p>
 </template>
 

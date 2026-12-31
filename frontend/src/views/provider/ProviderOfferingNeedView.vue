@@ -4,6 +4,7 @@ import {storeToRefs} from "pinia";
 import {useRoute} from "vue-router";
 import {useOfferingStore} from "../../store/offering.store.js";
 import {useNeedStore} from "../../store/need.store.js";
+import {localized} from "../../i18n/index.js";
 
 const route = useRoute()
 const offeringStore = useOfferingStore()
@@ -34,12 +35,12 @@ function toggleService(needId) {
 
 <template>
   <div v-if="offering" class="d-flex flex-column align-self-start w-100">
-    <router-link to="/prestataire" class="btn btn-info align-self-start">retour</router-link>
+    <router-link to="/prestataire" class="btn btn-info align-self-start">{{ $t('common.back') }}</router-link>
 
-    <h1>{{ offering.name }}</h1>
-    <p>{{ offering.description }}</p>
+    <h1>{{ localized(offering, 'name') }}</h1>
+    <p>{{ localized(offering, 'description') }}</p>
 
-    <h2>Besoins</h2>
+    <h2>{{ $t('providerSpace.needs') }}</h2>
     <ul class="needs-liste">
       <li v-for="need in needs" :key="need.id" class="service-item">
         <label>
@@ -48,13 +49,13 @@ function toggleService(needId) {
               :checked="isChecked(need.id)"
               @change="toggleService(need.id)"
           >
-          {{ need.name }}
+          {{ localized(need, 'name') }}
         </label>
       </li>
     </ul>
   </div>
 
-  <p v-else class="text-muted fst-italic">Prestation introuvable.</p>
+  <p v-else class="text-muted fst-italic">{{ $t('providerSpace.notFound') }}</p>
 </template>
 
 <style scoped>

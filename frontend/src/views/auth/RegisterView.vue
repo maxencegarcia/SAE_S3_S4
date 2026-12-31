@@ -1,24 +1,24 @@
 <template>
   <div class="login-card">
-    <h2>Enregistrement</h2>
-    <p>Veuillez vous enregistrer en tant qu'utilisateur</p>
+    <h2>{{ $t('register.title') }}</h2>
+    <p>{{ $t('register.intro') }}</p>
 
     <p v-if="erreur" style="color: red; font-size: 13px;">{{ erreur }}</p>
 
     <form @submit.prevent="enregistrer">
-      <label>Définissez votre login
+      <label>{{ $t('register.login') }}
         <input type="text" v-model="login" autocomplete="username">
       </label>
-      <label>Définissez votre mot de passe
+      <label>{{ $t('register.password') }}
         <input type="password" v-model="password" autocomplete="new-password">
       </label>
-      <label>Confirmez votre mot de passe
+      <label>{{ $t('register.confirmPassword') }}
         <input type="password" v-model="confirmpassword" autocomplete="new-password">
       </label>
-      <label>Définissez votre email
+      <label>{{ $t('register.email') }}
         <input type="email" v-model="email" autocomplete="email">
       </label>
-      <button type="submit">Confirmer</button>
+      <button type="submit">{{ $t('common.confirm') }}</button>
     </form>
   </div>
 </template>
@@ -27,6 +27,7 @@
 
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import UserService from "../../services/user.service.js";
 import { isErrorResponse } from "../../utils/response.js";
 
@@ -36,16 +37,17 @@ const confirmpassword = ref('')
 const email = ref('')
 const erreur = ref('')
 const router = useRouter()
+const { t } = useI18n()
 
 async function enregistrer() {
   erreur.value = ''
 
   if (login.value === "" || password.value === "" || email.value === "") {
-    erreur.value = "Le login, le mot de passe et l'email sont obligatoires"
+    erreur.value = t('register.required')
     return;
   }
   if (password.value !== confirmpassword.value) {
-    erreur.value = "Les deux mots de passe doivent être identiques"
+    erreur.value = t('register.passwordMismatch')
     return;
   }
 

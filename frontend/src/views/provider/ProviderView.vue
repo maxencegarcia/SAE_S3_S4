@@ -5,6 +5,7 @@ import { storeToRefs } from "pinia"
 import {computed, onMounted, ref} from "vue";
 import {offeringType} from "../../constants/data-constants.js";
 import {isErrorResponse} from "../../utils/response.js";
+import {localized} from "../../i18n/index.js";
 
 
 const offeringStore = useOfferingStore()
@@ -33,10 +34,10 @@ function hasNeeds(offering) {
 </script>
 <template>
   <div class="d-flex flex-column gap-3 w-100">
-    <h1>Mes services</h1>
+    <h1>{{ $t('providerSpace.title') }}</h1>
 
     <p v-if="myOfferings.length === 0" class="text-muted fst-italic">
-      Vous ne proposez aucun service pour le moment.
+      {{ $t('providerSpace.empty') }}
     </p>
 
     <div v-else class="row g-4">
@@ -44,14 +45,14 @@ function hasNeeds(offering) {
         <div class="card">
           <img v-if="offering.image" class="card-img-top" :src="`/images/${offering.image}`" alt="">
           <div class="card-body">
-            <h3>{{ offering.name }}</h3>
-            <p v-if="offering.description">{{ offering.description }}</p>
+            <h3>{{ localized(offering, 'name') }}</h3>
+            <p v-if="offering.description">{{ localized(offering, 'description') }}</p>
             <router-link v-if="offeringTypeHandled[offering.type]" class="btn btn-info me-2"
                          :to="`/services/${offering.id}`">
-              Ouvrir
+              {{ $t('providerSpace.open') }}
             </router-link>
             <router-link v-if="hasNeeds(offering)" class="btn btn-secondary" :to="`/prestataire/prestation/${offering.id}`">
-              Voir les besoins
+              {{ $t('providerSpace.seeNeeds') }}
             </router-link>
           </div>
         </div>

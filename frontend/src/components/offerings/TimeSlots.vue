@@ -5,6 +5,8 @@ import UserService from "../../services/user.service.js";
 import {isErrorResponse} from "../../utils/response.js";
 import {offeringType, userRoles} from "../../constants/data-constants.js";
 import {formatDateTime} from "../../utils/date.js";
+import {useI18n} from "vue-i18n";
+import {localized} from "../../i18n/index.js";
 
 const props = defineProps({
   offering: {
@@ -14,6 +16,7 @@ const props = defineProps({
   }
 });
 
+const { t } = useI18n();
 const user = ref(null);
 const timeSlots = ref([]);
 const loadError = ref(null);
@@ -96,7 +99,7 @@ async function reserve(timeSlot) {
     return;
   }
   selectedSlotId.value = null;
-  info.value = `Réservation enregistrée : ${response.data.nbSeats} place(s) pour ${response.data.name}`;
+  info.value = t('timeSlots.reserved', { name: response.data.name }, response.data.nbSeats);
   await loadTimeSlots();
 }
 
@@ -105,13 +108,13 @@ function cancelReservation(id) {
 }
 
 function cancelAttendee(reservation) {
-  if (window.confirm(`Annuler la réservation de ${reservation.name} ?`))
+  if (window.confirm(t('timeSlots.confirmCancel', { name: reservation.name })))
     return cancelReservation(reservation.id);
 }
 
 function removeTimeSlot(timeSlot) {
   const count = attendees.value[timeSlot.id]?.length ?? 0;
-  if (count > 0 && !window.confirm(`Supprimer ce créneau et ses ${count} réservation(s) ?`))
+  if (count > 0 && !window.confirm(t('timeSlots.confirmDelete', count)))
     return;
   return run(TimeSlotService.deleteTimeSlot(timeSlot.id));
 }
@@ -134,72 +137,72 @@ async function addTimeSlot() {
 
 <template>
   <div class="d-flex flex-column gap-3 w-100 align-self-start">
-    <router-link :to="backLink" class="btn btn-info align-self-start">Retour</router-link>
-    <h2>{{ offering.name }}</h2>
-    <p v-if="offering.description">{{ offering.description }}</p>
+    <router-link :to="backLink" class="btn btn-info align-self-start">{{ $t('common.back') }}</router-link>
+    <h2>{{ localized(offering, 'name') }}</h2>
+    <p v-if="offering.description">{{ localized(offering, 'description') }}</p>
 
     <form v-if="canManage && !loadError" class="d-flex flex-wrap gap-3 align-items-end" @submit.prevent="addTimeSlot">
       <div>
-        <label for="slot-start">Début</label>
+        <label for="slot-start">{{ $t('timeSlots.start') }}</label>
         <input id="slot-start" v-model="startAt" type="datetime-local" class="form-control" required>
       </div>
       <div>
-        <label for="slot-end">Fin</label>
+        <label for="slot-end">{{ $t('timeSlots.end') }}</label>
         <input id="slot-end" v-model="endAt" type="datetime-local" class="form-control" required>
       </div>
       <div>
-        <label for="slot-capacity">Places</label>
+        <label for="slot-capacity">{{ $t('timeSlots.capacity') }}</label>
         <input id="slot-capacity" v-model.number="capacity" type="number" min="1" step="1" class="form-control" required>
       </div>
       <div>
-        <label for="slots-max-seats">Max par réservation</label>
+        <label for="slots-max-seats">{{ $t('timeSlots.maxPerReservation') }}</label>
         <input id="slots-max-seats" v-model.number="maxSeats" type="number" min="1" step="1"
-               class="form-control" placeholder="Sans limite">
+               class="form-control" :placeholder="$t('timeSlots.noLimit')">
       </div>
-      <button type="submit" class="btn btn-info">Ajouter le créneau</button>
+      <button type="submit" class="btn btn-info">{{ $t('timeSlots.add') }}</button>
     </form>
     <p v-if="createError" class="text-danger mb-0">{{ createError }}</p>
 
     <p v-if="info" class="text-success mb-0">{{ info }}</p>
     <p v-if="actionError" class="text-danger mb-0">{{ actionError }}</p>
     <p v-if="loadError" class="text-danger">{{ loadError }}</p>
-    <p v-else-if="!timeSlots.length" class="text-muted fst-italic">Aucun créneau pour le moment.</p>
+    <p v-else-if="!timeSlots.length" class="text-muted fst-italic">{{ $t('timeSlots.empty') }}</p>
 
     <table v-else class="table table-sm align-middle">
       <thead>
       <tr>
-        <th>Début</th>
-        <th>Fin</th>
-        <th>Places restantes</th>
-        <th v-if="canManage">Inscrits</th>
+        <th>{{ $t('timeSlots.start') }}</th>
+        <th>{{ $t('timeSlots.end') }}</th>
+        <th>{{ $t('timeSlots.remaining') }}</th>
+        <th v-if="canManage">{{ $t('timeSlots.attendees') }}</th>
         <th></th>
       </tr>
       </thead>
       <tbody>
       <template v-for="timeSlot in timeSlots" :key="timeSlot.id">
         <tr>
-          <td>{{ formatDateTime(timeSlot.startAt) || "Date invalide" }}</td>
-          <td>{{ formatDateTime(timeSlot.endAt) || "Date invalide" }}</td>
+          <td>{{ formatDateTime(timeSlot.startAt) || $t('common.invalidDate') }}</td>
+          <td>{{ formatDateTime(timeSlot.endAt) || $t('common.invalidDate') }}</td>
           <td>{{ timeSlot.remaining }} / {{ timeSlot.capacity }}
             <small v-if="timeSlot.maxSeatsPerReservation" class="text-muted d-block">
-              {{ timeSlot.maxSeatsPerReservation }} max. par réservation
+              {{ $t('timeSlots.maxInfo', { max: timeSlot.maxSeatsPerReservation }) }}
             </small>
           </td>
           <td v-if="canManage">
-            <span v-if="!attendees[timeSlot.id]?.length">Aucun</span>
+            <span v-if="!attendees[timeSlot.id]?.length">{{ $t('timeSlots.noAttendee') }}</span>
             <div v-for="reservation in attendees[timeSlot.id]" :key="reservation.id">
-              {{ reservation.name }} ({{ reservation.email }}) · {{ reservation.nbSeats }} place(s)
-              <button type="button" class="btn btn-sm btn-link text-danger" @click="cancelAttendee(reservation)">Annuler</button>
+              {{ reservation.name }} ({{ reservation.email }}) · {{ $t('timeSlots.seats', reservation.nbSeats) }}
+              <button type="button" class="btn btn-sm btn-link text-danger" @click="cancelAttendee(reservation)">{{ $t('common.cancel') }}</button>
             </div>
           </td>
           <td v-if="canReserve">
             <button v-if="reservationIds[timeSlot.id]" type="button" class="btn btn-sm btn-outline-danger"
-                    @click="cancelReservation(reservationIds[timeSlot.id])">Annuler ma réservation</button>
-            <span v-else-if="timeSlot.remaining <= 0" class="text-muted">Complet</span>
-            <button v-else type="button" class="btn btn-sm btn-info" @click="openReservation(timeSlot)">Réserver</button>
+                    @click="cancelReservation(reservationIds[timeSlot.id])">{{ $t('timeSlots.cancelMine') }}</button>
+            <span v-else-if="timeSlot.remaining <= 0" class="text-muted">{{ $t('timeSlots.full') }}</span>
+            <button v-else type="button" class="btn btn-sm btn-info" @click="openReservation(timeSlot)">{{ $t('timeSlots.reserve') }}</button>
           </td>
           <td v-else>
-            <button type="button" class="btn btn-sm btn-outline-danger" @click="removeTimeSlot(timeSlot)">Supprimer</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" @click="removeTimeSlot(timeSlot)">{{ $t('common.delete') }}</button>
           </td>
         </tr>
         <tr v-if="canReserve && selectedSlotId === timeSlot.id">
@@ -207,22 +210,22 @@ async function addTimeSlot() {
             <form class="d-flex flex-wrap gap-3 align-items-end" @submit.prevent="reserve(timeSlot)">
               <template v-if="!user">
                 <div>
-                  <label for="reservation-name">Votre nom</label>
+                  <label for="reservation-name">{{ $t('timeSlots.name') }}</label>
                   <input id="reservation-name" v-model="name" class="form-control" required maxlength="100" autocomplete="name">
                 </div>
                 <div>
-                  <label for="reservation-email">Votre email</label>
+                  <label for="reservation-email">{{ $t('timeSlots.email') }}</label>
                   <input id="reservation-email" v-model="email" type="email" class="form-control" required maxlength="255" autocomplete="email">
                 </div>
               </template>
               <div>
-                <label for="reservation-seats">Nombre de places</label>
+                <label for="reservation-seats">{{ $t('timeSlots.nbSeats') }}</label>
                 <input id="reservation-seats" v-model.number="nbSeats" type="number"
                        min="1" :max="Math.min(timeSlot.remaining, timeSlot.maxSeatsPerReservation)"
                        step="1" class="form-control" required>
               </div>
-              <button type="submit" class="btn btn-info">Confirmer</button>
-              <button type="button" class="btn btn-secondary" @click="selectedSlotId = null">Fermer</button>
+              <button type="submit" class="btn btn-info">{{ $t('common.confirm') }}</button>
+              <button type="button" class="btn btn-secondary" @click="selectedSlotId = null">{{ $t('common.close') }}</button>
             </form>
             <p v-if="reserveError" class="text-danger mb-0">{{ reserveError }}</p>
           </td>

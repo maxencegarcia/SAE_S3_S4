@@ -1,29 +1,29 @@
 <template>
   <div class="login-card">
-    <h2>Gestion du compte</h2>
-    <p>Gérez votre compte ici</p>
+    <h2>{{ $t('account.title') }}</h2>
+    <p>{{ $t('account.intro') }}</p>
     <p v-if="erreur" style="color: red; font-size: 13px;">{{ erreur }}</p>
-    <button @click="ouvrirPopup">Modifier mon compte</button>
-    <button @click="supprimerCompte">Supprimer mon compte</button>
+    <button @click="ouvrirPopup">{{ $t('account.edit') }}</button>
+    <button @click="supprimerCompte">{{ $t('account.delete') }}</button>
   </div>
 <!--  pop up de modification de compte-->
     <div v-if="popupOuverte" class="overlay">
       <div class="popup">
-        <h2>Modifiez les informations de votre compte. Laissez vide une case pour ne pas la modifier.</h2>
-        login
-        <input type="text" placeholder="Nouveau login" v-model="login">
-        email
-        <input type="email" placeholder="Nouvel email" v-model="email">
-        mot de passe
-        <input type="password" placeholder="Nouveau mot de passe" v-model="password">
+        <h2>{{ $t('account.editIntro') }}</h2>
+        {{ $t('account.login') }}
+        <input type="text" :placeholder="$t('account.newLogin')" v-model="login">
+        {{ $t('account.email') }}
+        <input type="email" :placeholder="$t('account.newEmail')" v-model="email">
+        {{ $t('account.password') }}
+        <input type="password" :placeholder="$t('account.newPassword')" v-model="password">
 
         <div class="actions">
           <button @click="modifierCompte">
-            Valider
+            {{ $t('account.submit') }}
           </button>
 
           <button @click="fermerPopup">
-            Annuler
+            {{ $t('common.cancel') }}
           </button>
         </div>
       </div>

@@ -1,28 +1,29 @@
 <script setup>
 import { ref } from 'vue'
 import TicketService from '../../services/ticket.service.js'
+import { localized } from '../../i18n/index.js'
 
 const billets = TicketService.getBilletsFromLocalSource().data
-const message = ref('')
+const dernierAjout = ref(null)
 
 function ajouter(billet) {
   TicketService.addToCartFromLocalSource(billet.id)
-  message.value = billet.nom + ' ajouté au panier'
+  dernierAjout.value = billet
 }
 </script>
 
 <template>
   <div class="billetterie">
-    <h2>Billetterie</h2>
-    <p>Choisissez votre billet pour le Game Award Édition 2026.</p>
-    <p v-if="message" class="message">{{ message }}</p>
+    <h2>{{ $t('ticketing.title') }}</h2>
+    <p>{{ $t('ticketing.intro', { event: $t('ticketing.eventName') }) }}</p>
+    <p v-if="dernierAjout" class="message">{{ $t('ticketing.added', { name: localized(dernierAjout, 'nom') }) }}</p>
 
     <div class="liste-billets">
       <article v-for="billet in billets" :key="billet.id" class="billet-card">
-        <h3>{{ billet.nom }}</h3>
-        <p>{{ billet.description }}</p>
-        <strong>{{ billet.prix }} €</strong>
-        <button @click="ajouter(billet)">Ajouter au panier</button>
+        <h3>{{ localized(billet, 'nom') }}</h3>
+        <p>{{ localized(billet, 'description') }}</p>
+        <strong>{{ $t('common.price', { amount: billet.prix }) }}</strong>
+        <button @click="ajouter(billet)">{{ $t('ticketing.addToCart') }}</button>
       </article>
     </div>
   </div>

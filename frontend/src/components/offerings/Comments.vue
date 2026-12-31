@@ -5,6 +5,8 @@ import {computed, ref, watch} from "vue";
 import CommentsService from "../../services/comments.service.js";
 import {errorResponse, isErrorResponse} from "../../utils/response.js";
 import UserService from "../../services/user.service.js";
+import {useI18n} from "vue-i18n";
+import {localized} from "../../i18n/index.js";
 
 const props = defineProps({
   offering: {
@@ -21,6 +23,7 @@ const backLinks = {
 
 const backLink = computed(() => backLinks[userRole.value] ?? `/prestataires/${props.offering.userId}`);
 
+const { t } = useI18n();
 const userRole = ref(null);
 const comments = ref([]);
 const loadError = ref(null);
@@ -70,7 +73,7 @@ async function createComment() {
     return;
   }
 
-  info.value = "Commentaire crée avec succès";
+  info.value = t('comments.created');
   rating.value=1;
   message.value="";
   author.value="";
@@ -82,29 +85,29 @@ async function createComment() {
 
 <template>
   <div class="d-flex flex-column gap-3 w-100">
-    <router-link :to="backLink" class="btn btn-warning align-self-start">Retour</router-link>
-    <h2>{{ offering.name }}</h2>
-    <p v-if="offering.description">{{ offering.description }}</p>
+    <router-link :to="backLink" class="btn btn-warning align-self-start">{{ $t('common.back') }}</router-link>
+    <h2>{{ localized(offering, 'name') }}</h2>
+    <p v-if="offering.description">{{ localized(offering, 'description') }}</p>
 
     <form v-if="!isProviderConnected" class="comment-form d-flex flex-column gap-2" @submit.prevent="createComment">
-      <label for="comment-author">Votre nom</label>
+      <label for="comment-author">{{ $t('comments.name') }}</label>
       <input id="comment-author" v-model="author" class="form-control" required maxlength="50">
 
-      <label for="comment-message">Votre message</label>
+      <label for="comment-message">{{ $t('comments.message') }}</label>
       <textarea id="comment-message" v-model="message" class="form-control" rows="3" required maxlength="500"></textarea>
 
-      <label for="comment-rating">Votre note</label>
+      <label for="comment-rating">{{ $t('comments.rating') }}</label>
       <select id="comment-rating" v-model="rating" class="form-select" required>
         <option v-for="n in 5" :key="n" :value="n">{{ n }}/5</option>
       </select>
 
-      <button type="submit" class="btn btn-info align-self-start">Publier</button>
+      <button type="submit" class="btn btn-info align-self-start">{{ $t('comments.publish') }}</button>
       <p v-if="createError" class="text-danger">{{ createError }}</p>
       <p v-else-if="info" class="text-success">{{ info }}</p>
     </form>
 
     <p v-if="loadError" class="text-danger">{{ loadError }}</p>
-    <p v-else-if="comments.length === 0" class="text-muted fst-italic">Aucun commentaire pour le moment.</p>
+    <p v-else-if="comments.length === 0" class="text-muted fst-italic">{{ $t('comments.empty') }}</p>
     <template v-else>
       <article v-for="comment in comments" :key="comment.id" class="comment">
         <strong>{{ comment.author }}</strong> · {{ comment.rating }}/5

@@ -1,18 +1,18 @@
 <template>
   <div class="login-card">
-    <h2>Connexion</h2>
-    <p>Veuillez vous connecter</p>
+    <h2>{{ $t('login.title') }}</h2>
+    <p>{{ $t('login.intro') }}</p>
 
     <p v-if="errors" style="color: red; font-size: 13px;">{{ errors }}</p>
 
     <form @submit.prevent="connexion">
-      <label>Login
+      <label>{{ $t('login.login') }}
         <input type="text" v-model="login" autocomplete="username">
       </label>
-      <label>Mot de passe
+      <label>{{ $t('login.password') }}
         <input type="password" v-model="password" autocomplete="current-password">
       </label>
-      <button type="submit">Confirmer</button>
+      <button type="submit">{{ $t('common.confirm') }}</button>
     </form>
   </div>
 </template>

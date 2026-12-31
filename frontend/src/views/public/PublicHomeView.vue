@@ -4,6 +4,7 @@ import {onMounted, ref} from "vue";
 import EventService from "../../services/event.service.js";
 import {isErrorResponse} from "../../utils/response.js";
 import HtmlContent from "../../components/HtmlContent.vue";
+import {localized} from "../../i18n/index.js";
 
 const loadFailed = ref(false);
 const event = ref(null);
@@ -26,23 +27,23 @@ onMounted(async function() {
     <div class="hero-inner">
       <div class="hero-label">
         <span class="label-line"></span>
-        <span class="label-text">Événements & Culture</span>
+        <span class="label-text">{{ $t('home.label') }}</span>
       </div>
 
       <template v-if="event">
-        <h1 class="hero-title">{{ event.title }}</h1>
-        <HtmlContent class="hero-desc" :html="event.presentation" />
+        <h1 class="hero-title">{{ localized(event, 'title') }}</h1>
+        <HtmlContent class="hero-desc" :html="localized(event, 'presentation')" />
       </template>
 
       <template v-else-if="loadFailed">
-        <h1 class="hero-title">Game Award</h1>
+        <h1 class="hero-title">{{ $t('home.fallbackTitle') }}</h1>
         <p class="hero-desc">
-          Découvrez les jeux qui ont marqué l'année, les talents qui les ont façonnés et les récompenses qui célèbrent le meilleur de l'industrie vidéoludique.
+          {{ $t('home.fallbackDescription') }}
         </p>
       </template>
 
       <RouterLink to="/prestataires" class="hero-btn">
-        Accéder aux prestataires
+        {{ $t('home.seeProviders') }}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2.5"
              stroke-linecap="round" stroke-linejoin="round"

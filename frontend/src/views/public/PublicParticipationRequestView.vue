@@ -1,10 +1,12 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import ParticipationRequestService from '../../services/participation-requests.service.js'
 import { isErrorResponse } from '../../utils/response.js'
 
 const router = useRouter()
+const { t } = useI18n()
 
 const login = ref('')
 const providerName = ref('')
@@ -16,7 +18,7 @@ async function submit() {
   error.value = ''
 
   if (!login.value || !providerName.value || !email.value || !description.value) {
-    error.value = 'Merci de remplir tous les champs'
+    error.value = t('errors.allFieldsRequired')
     return
   }
 
@@ -38,29 +40,29 @@ async function submit() {
 
 <template>
   <div class="request-page">
-    <h2>Demande de participation</h2>
+    <h2>{{ $t('participation.title') }}</h2>
     <p v-if="error" class="text-danger">{{ error }}</p>
 
     <form @submit.prevent="submit">
-      <label>Login
+      <label>{{ $t('participation.login') }}
         <input class="form-control" type="text" v-model="login" autocomplete="username">
       </label>
 
-      <label>Votre nom de prestataire
+      <label>{{ $t('participation.providerName') }}
         <input class="form-control" type="text" v-model="providerName">
       </label>
 
-      <label>Votre email
+      <label>{{ $t('participation.email') }}
         <input class="form-control" type="email" v-model="email">
       </label>
 
-      <label>Présentez votre projet
+      <label>{{ $t('participation.description') }}
         <textarea class="form-control" rows="5" v-model="description"></textarea>
       </label>
 
       <div class="d-flex gap-2">
-        <button class="btn btn-success" type="submit">Envoyer</button>
-        <router-link class="btn btn-danger" to="/">Annuler</router-link>
+        <button class="btn btn-success" type="submit">{{ $t('common.send') }}</button>
+        <router-link class="btn btn-danger" to="/">{{ $t('common.cancel') }}</router-link>
       </div>
     </form>
   </div>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import TicketService from '../../services/ticket.service.js'
+import { localized } from '../../i18n/index.js'
 
 const lignes = computed(() => TicketService.getCartLinesFromLocalSource())
 const total = computed(() => TicketService.getCartTotalFromLocalSource())
@@ -33,62 +34,62 @@ async function payer() {
   <div class="panier">
     <!-- purchase done -->
     <div v-if="confirmation" class="carte">
-      <h2>Merci pour votre achat !</h2>
-      <p>Vos billets ont été envoyés à {{ confirmation.mail.to }}.</p>
-      <p class="apercu-titre">Aperçu du mail envoyé (simulation locale) :</p>
+      <h2>{{ $t('cart.thanks') }}</h2>
+      <p>{{ $t('cart.sent', { email: confirmation.mail.to }) }}</p>
+      <p class="apercu-titre">{{ $t('cart.mailPreview') }}</p>
       <pre class="apercu">{{ confirmation.mail.subject }}
 
 {{ confirmation.mail.body }}</pre>
-      <router-link to="/billetterie">Retour à la billetterie</router-link>
+      <router-link to="/billetterie">{{ $t('cart.backToTicketing') }}</router-link>
     </div>
 
     <!-- empty cart -->
     <div v-else-if="lignes.length === 0" class="carte">
-      <h2>Votre panier</h2>
-      <p>Votre panier est vide.</p>
-      <router-link to="/billetterie">Voir la billetterie</router-link>
+      <h2>{{ $t('cart.title') }}</h2>
+      <p>{{ $t('cart.empty') }}</p>
+      <router-link to="/billetterie">{{ $t('cart.seeTicketing') }}</router-link>
     </div>
 
     <!-- cart content, then payment form -->
     <div v-else class="carte">
-      <h2>Votre panier</h2>
+      <h2>{{ $t('cart.title') }}</h2>
       <ul class="lignes">
         <li v-for="ligne in lignes" :key="ligne.id">
-          <span class="nom">{{ ligne.nom }}</span>
+          <span class="nom">{{ localized(ligne, 'nom') }}</span>
           <!-- the line total and the order total update by themselves (computed) -->
           <div class="quantite">
-            <button type="button" class="bouton-quantite moins" aria-label="Retirer un billet"
+            <button type="button" class="bouton-quantite moins" :aria-label="$t('cart.removeOne')"
                     @click="TicketService.removeOneFromCartFromLocalSource(ligne.id)">−</button>
             <span>{{ ligne.quantite }}</span>
-            <button type="button" class="bouton-quantite plus" aria-label="Ajouter un billet"
+            <button type="button" class="bouton-quantite plus" :aria-label="$t('cart.addOne')"
                     @click="TicketService.addToCartFromLocalSource(ligne.id)">+</button>
           </div>
-          <span class="prix">{{ ligne.total }} €</span>
+          <span class="prix">{{ $t('common.price', { amount: ligne.total }) }}</span>
         </li>
       </ul>
-      <p class="total">Total : {{ total }} €</p>
+      <p class="total">{{ $t('cart.total', { total: $t('common.price', { amount: total }) }) }}</p>
 
       <form @submit.prevent="payer">
-        <p v-if="emailCompte">Les billets seront envoyés à {{ emailCompte }}.</p>
-        <label v-else>Votre adresse mail
+        <p v-if="emailCompte">{{ $t('cart.sentTo', { email: emailCompte }) }}</p>
+        <label v-else>{{ $t('cart.email') }}
           <input type="email" v-model="email" required>
         </label>
 
-        <label>Numéro de carte
+        <label>{{ $t('cart.cardNumber') }}
           <input type="text" v-model="numero" inputmode="numeric" maxlength="19"
                  placeholder="1234 5678 9012 3456" required>
         </label>
         <div class="ligne-carte">
-          <label>Expiration
-            <input type="text" v-model="expiration" maxlength="5" placeholder="MM/AA" required>
+          <label>{{ $t('cart.expiration') }}
+            <input type="text" v-model="expiration" maxlength="5" :placeholder="$t('cart.expirationFormat')" required>
           </label>
-          <label>Cryptogramme
+          <label>{{ $t('cart.cvc') }}
             <input type="text" v-model="cvc" inputmode="numeric" maxlength="3" placeholder="123" required>
           </label>
         </div>
 
         <p v-if="erreur" class="erreur">{{ erreur }}</p>
-        <button type="submit" class="payer">Payer {{ total }} €</button>
+        <button type="submit" class="payer">{{ $t('cart.pay', { total: $t('common.price', { amount: total }) }) }}</button>
       </form>
     </div>
   </div>
