@@ -221,7 +221,7 @@ async function addTimeSlot() {
               <div>
                 <label for="reservation-seats">{{ $t('timeSlots.nbSeats') }}</label>
                 <input id="reservation-seats" v-model.number="nbSeats" type="number"
-                       min="1" :max="Math.min(timeSlot.remaining, timeSlot.maxSeatsPerReservation)"
+                       min="1" :max="Math.min(timeSlot.remaining, timeSlot.maxSeatsPerReservation ?? Infinity)"
                        step="1" class="form-control" required>
               </div>
               <button type="submit" class="btn btn-info">{{ $t('common.confirm') }}</button>
