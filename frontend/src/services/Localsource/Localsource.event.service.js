@@ -10,7 +10,8 @@ async function getEvent() {
     return okResponse({...event[0]});
 }
 
-async function editEvent(title, presentation) {
+// titleEn et presentationEn sont facultatifs : sans eux, la version française est affichée
+async function editEvent({ title, presentation, titleEn, presentationEn }) {
     const authorizedResponse = await localsourceUserService.requireRole(userRoles.ORGANIZER);
     if (isErrorResponse(authorizedResponse))
         return authorizedResponse;
@@ -21,6 +22,8 @@ async function editEvent(title, presentation) {
     const e = event[0];
     e.title = title.trim();
     e.presentation = presentation.trim();
+    e.titleEn = titleEn?.trim() || null;
+    e.presentationEn = presentationEn?.trim() || null;
     saveToLocalStorage(storageKeys.EVENT, event);
     return okResponse({...e});
 }

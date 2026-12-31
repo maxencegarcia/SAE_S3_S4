@@ -1,4 +1,5 @@
 import LocalSource from "./Localsource/Localsource.event.service.js";
+import { t } from '../i18n/index.js'
 
 
 async function getEventFromLocalSource() {
@@ -10,19 +11,19 @@ async function getEvent() {
     try {
         response = await getEventFromLocalSource()
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de la lecture de l'événement" }
+        response = { error: 1, status: 500, data: t('errors.eventFailed') }
     }
     return response
 }
 
-async function editEventFromLocalSource(title, presentation) {
-    return LocalSource.editEvent(title, presentation)
+async function editEventFromLocalSource(event) {
+    return LocalSource.editEvent(event)
 }
 
-async function editEvent(title, presentation) {
+async function editEvent(event) {
     let response = null
     try {
-        response = await editEventFromLocalSource(title, presentation)
+        response = await editEventFromLocalSource(event)
     } catch (err) {
         response = { error: 1, status: 500, data: "Erreur lors de la modification de l'événement" }
     }

@@ -6,12 +6,21 @@ import HtmlEditor from "../../components/HtmlEditor.vue";
 
 const title = ref("");
 const presentation = ref("");
+const titleEn = ref("");
+const presentationEn = ref("");
 
 const info = ref("");
 
 const loadError = ref("")
 const editError = ref("");
 const validationError = ref("");
+
+function fillForm(event) {
+  title.value = event.title;
+  presentation.value = event.presentation;
+  titleEn.value = event.titleEn ?? "";
+  presentationEn.value = event.presentationEn ?? "";
+}
 
 onMounted(async function() {
   const eventResponse = await eventService.getEvent();
@@ -21,8 +30,7 @@ onMounted(async function() {
   }
 
   const event = eventResponse.data;
-  title.value = event.title;
-  presentation.value = event.presentation;
+  fillForm(event);
 })
 
 function clearMessages() {
@@ -39,15 +47,19 @@ async function edit() {
     return;
   }
 
-  const editResponse = await eventService.editEvent(title.value, presentation.value);
+  const editResponse = await eventService.editEvent({
+    title: title.value,
+    presentation: presentation.value,
+    titleEn: titleEn.value,
+    presentationEn: presentationEn.value
+  });
   if (isErrorResponse(editResponse)) {
     editError.value = editResponse.data;
     return;
   }
 
   const event = editResponse.data;
-  title.value = event.title;
-  presentation.value = event.presentation;
+  fillForm(event);
 
   info.value = "Page d'accueil enregistrée";
 }
@@ -68,6 +80,19 @@ async function edit() {
       <div>
         <p class="form-label">Présentation</p>
         <HtmlEditor v-model="presentation" />
+      </div>
+
+      <h3>Version anglaise (facultative)</h3>
+      <p class="text-muted">Un champ laissé vide s'affiche en français pour les visiteurs anglophones.</p>
+
+      <div>
+        <label for="event-title-en" class="form-label">Titre en anglais</label>
+        <input id="event-title-en" v-model="titleEn" class="form-control" maxlength="100">
+      </div>
+
+      <div>
+        <p class="form-label">Présentation en anglais</p>
+        <HtmlEditor v-model="presentationEn" />
       </div>
 
       <p v-if="validationError" class="text-danger mb-0">{{ validationError }}</p>
