@@ -14,6 +14,10 @@ app.use((req, res, next) => {
 
 app.use("/api/auth", require("./routes/auth"))
 app.use("/api/providers", require("./routes/provider"))
+// app.use("/api/offerings", require("./routes/offering"))
+app.use("/api/offerings", require("./routes/offering-time-slot"))
+app.use("/api/time-slots", require("./routes/time-slot"))
+app.use("/api/reservations", require("./routes/reservation"))
 app.use("/api/locations", require("./routes/location"))
 app.use("/api/needs", require("./routes/need"))
 app.use("/api/users", require("./routes/user"))
