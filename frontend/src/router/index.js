@@ -20,6 +20,7 @@ import ProviderView from '../views/provider/ProviderView.vue'
 import ParticipationPropositionView from '../views/provider/ParticipationPropositionView.vue'
 import EachProviderView from "../views/ProviderPublicView.vue";
 import ProviderOfferingNeedView from "../views/provider/ProviderOfferingNeedView.vue";
+import ProviderGraphView from "../views/provider/ProviderGraphView.vue";
 import OfferingView from "../views/OfferingView.vue";
 
 import OrganizerView from '../views/organizer/OrganizerView.vue'
@@ -117,6 +118,13 @@ const router = createRouter({
             component: ProviderLayout,
             children: [
                 { path: '', component: ProviderView }
+            ]
+        },
+        {
+            path: '/prestataire/graph',
+            component: ProviderLayout,
+            children: [
+                { path: '', component: ProviderGraphView }
             ]
         },
         {

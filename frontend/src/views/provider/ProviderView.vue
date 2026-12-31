@@ -94,6 +94,8 @@ const offeringTypeHandled = {
         </div>
       </div>
     </div>
+    <h1>Mes statistiques</h1>
+    <router-link to="/prestataire/graph" class="btn btn-primary align-self-start">Acceder a mes statistiques</router-link>
   </div>
 </template>
 
