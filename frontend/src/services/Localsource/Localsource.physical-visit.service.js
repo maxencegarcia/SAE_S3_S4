@@ -4,6 +4,7 @@ import {offeringType, userRoles} from "../../constants/data-constants.js";
 import LocalSourceOfferingsService from "./Localsource.offering.service.js"
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
+import { t } from '../../i18n/index.js'
 
 const physicalVisits = loadFromLocalStorage(storageKeys.PHYSICAL_VISITS, dataPhysicalVisits)
 
@@ -18,7 +19,7 @@ async function getPhysicalVisitsOffering(offeringId) {
     const physicalVisitsOffering = offerings.find(  o => o.id === offeringId && o.type===offeringType.PHYSICAL_VISITS_COUNT);
 
     if (!physicalVisitsOffering)
-        return errorResponse(404, "Aucun service d'enregistrement des visites portant cet id");
+        return errorResponse(404, t('errors.notVisitsOffering'));
 
     return okResponse(physicalVisitsOffering);
 }
@@ -37,13 +38,13 @@ async function createPhysicalVisit(offeringId, number) {
 
     const offering = offeringResponse.data;
     if (offering.userId !== authorizationResponse.data.id)
-        return errorResponse(403, "Vous ne pouvez pas ajouter une visite au service d'enregistrement d'un autre prestataire")
+        return errorResponse(403, t('errors.visitForbidden'))
 
     if ( !Number.isInteger(number) || number<=0)
-        return errorResponse(400, "Il doit y avoir au moins un visiteur");
+        return errorResponse(400, t('errors.visitorsMin'));
 
     if ( !Number.isInteger(offeringId))
-        return errorResponse(400, "Id de service invalide");
+        return errorResponse(400, t('errors.invalidId'));
 
     const physicalVisit = {
         id : CURRENT_PHYSICAL_VISIT_ID++,
@@ -60,7 +61,7 @@ async function createPhysicalVisit(offeringId, number) {
 async function getPhysicalVisits(offeringId) {
     offeringId = Number(offeringId);
     if (!Number.isInteger(offeringId))
-        return errorResponse(400, "Identifiant invalide pour l'id du service");
+        return errorResponse(400, t('errors.invalidId'));
 
     const offeringResponse = await getPhysicalVisitsOffering(offeringId);
     if (isErrorResponse(offeringResponse))
@@ -83,7 +84,7 @@ async function getPhysicalVisits(offeringId) {
 async function getPhysicalVisitsCount(offeringId) {
     offeringId=Number(offeringId);
     if (!Number.isInteger(offeringId))
-        return errorResponse(400,"Identifiant invalide pour l'id du service");
+        return errorResponse(400,t('errors.invalidId'));
 
     const response = await getPhysicalVisits(offeringId);
     if (isErrorResponse(response))

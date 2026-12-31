@@ -4,6 +4,7 @@ import {okResponse, errorResponse, isErrorResponse} from "../../utils/response.j
 import {userRoles} from "../../constants/data-constants.js";
 import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils/storage.js"
 import {computed} from "vue";
+import { t } from '../../i18n/index.js'
 
 const offerings = loadFromLocalStorage(storageKeys.OFFERINGS, dataOfferings)
 
@@ -33,7 +34,7 @@ export async function getOfferings() {
 export async function getProviderOfferings() {
     const user = await LocalsourceUserService.requireRole(userRoles.PROVIDER);
     if (!user)
-        return errorResponse(403, 'Accès refusé');
+        return errorResponse(403, t('errors.accessDenied'));
 
     const providerOfferings = offerings
         .filter(o => o.providerId === user.id)
@@ -44,7 +45,7 @@ export async function getProviderOfferings() {
 export async function modifyOferringNeeds(id, listeIdsNeeds) {
     const newofferings = offerings.find(a => a.id === id);
     if (!newofferings)
-        return errorResponse(404, 'offre pas trouvé');
+        return errorResponse(404, t('errors.offeringNotFound'));
     newofferings.needIds = listeIdsNeeds;
     saveOfferings();
     return okResponse({...newofferings});
@@ -60,17 +61,17 @@ async function getOfferingById(offeringId) {
 
     const authorized = (offering.isPublic && offering.isActive)
         || (user && (user.role === userRoles.ORGANIZER || (user.role === userRoles.PROVIDER && user.id === offering.userId)));
-    return authorized ? okResponse(offering) : errorResponse(403, "Vous devez être le prestataire concerné pour y accéder");
+    return authorized ? okResponse(offering) : errorResponse(403, t('errors.offeringForbidden'));
 }
 
 // intern service
 async function internGetOfferingById(offeringId) {
     offeringId = Number(offeringId);
     if (!Number.isInteger(offeringId))
-        return errorResponse(400, "Identifiant de service invalide");
+        return errorResponse(400, t('errors.invalidId'));
 
     const result = offerings.find(o => o.id === offeringId);
-    return result ? okResponse({...result}) : errorResponse(404, "Aucun service portant cet id");
+    return result ? okResponse({...result}) : errorResponse(404, t('errors.offeringNotFound'));
 }
 
 export default {

@@ -1,5 +1,6 @@
 import LocalSource from "./Localsource/Localsource.time-slot.service.js";
 import {errorResponse} from "../utils/response.js";
+import { t } from '../i18n/index.js'
 
 async function callService(serviceCall, errorMessage) {
     try {
@@ -12,37 +13,37 @@ async function callService(serviceCall, errorMessage) {
 
 async function getTimeSlots(offeringId) {
     return callService(() => LocalSource.getTimeSlots(offeringId),
-        "Erreur lors de la lecture des créneaux");
+        t('errors.timeSlotsFailed'));
 }
 
 async function createTimeSlot(offeringId, { startAt, endAt, capacity, maxSeatsPerReservation }) {
     return callService(() => LocalSource.createTimeSlot(offeringId, { startAt, endAt, capacity, maxSeatsPerReservation }),
-        "Erreur lors de l'ajout du créneau");
+        t('errors.createTimeSlotFailed'));
 }
 
 async function deleteTimeSlot(id) {
     return callService(() => LocalSource.deleteTimeSlot(id),
-        "Erreur lors de la suppression du créneau");
+        t('errors.deleteTimeSlotFailed'));
 }
 
 async function getTimeSlotReservations(timeSlotId) {
     return callService(() => LocalSource.getTimeSlotReservations(timeSlotId),
-        "Erreur lors de la lecture des inscrits");
+        t('errors.attendeesFailed'));
 }
 
 async function getUserReservations() {
     return callService(() => LocalSource.getUserReservations(),
-        "Erreur lors de la lecture de vos réservations");
+        t('errors.myReservationsFailed'));
 }
 
 async function createReservation(timeSlotId, { name, email, nbSeats }) {
     return callService(() => LocalSource.createReservation(timeSlotId, { name, email, nbSeats }),
-        "Erreur lors de la réservation");
+        t('errors.reserveFailed'));
 }
 
 async function deleteReservation(id) {
     return callService(() => LocalSource.deleteReservation(id),
-        "Erreur lors de l'annulation de la réservation");
+        t('errors.cancelReservationFailed'));
 }
 
 export default {

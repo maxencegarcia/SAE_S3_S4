@@ -9,6 +9,7 @@ import { sendMail } from './Localsource.mail.service.js'
 import { okResponse, errorResponse } from '../../utils/response.js'
 import { userRoles, userStatus } from '../../constants/data-constants.js'
 import { loadFromLocalStorage, saveToLocalStorage, storageKeys } from '../../utils/storage.js'
+import { t, localized } from '../../i18n/index.js'
 
 // the tickets for sale are never modified, a plain copy is enough
 const billets = structuredClone(dataBillets)
@@ -31,8 +32,6 @@ function getUser() {
     return JSON.parse(localStorage.getItem('user') || 'null')
 }
 
-const NOM_EVENEMENT = 'Game Award Édition 2026'
-
 //regular expression to verify that the string has the minimal
 //structure of a valid email address
 // the / / indicate delimit the expression
@@ -52,7 +51,7 @@ function getBillets() {
 // ---------- cart ----------
 
 function addToCart(idBillet) {
-    if (!billets.find(b => b.id === idBillet)) return errorResponse(404, 'Billet introuvable')
+    if (!billets.find(b => b.id === idBillet)) return errorResponse(404, t('errors.ticketNotFound'))
 
     const ligne = panier.value.find(l => l.idBillet === idBillet)
     if (ligne) {
@@ -67,7 +66,7 @@ function addToCart(idBillet) {
 // removes one unit of a ticket, and the whole line when no unit is left
 function removeOneFromCart(idBillet) {
     const ligne = panier.value.find(l => l.idBillet === idBillet)
-    if (!ligne) return errorResponse(404, 'Billet introuvable dans le panier')
+    if (!ligne) return errorResponse(404, t('errors.ticketNotFound'))
 
     ligne.quantite--
     if (ligne.quantite <= 0) {
@@ -118,13 +117,13 @@ function getBuyerEmail() {
 
 // returns an error message, or null if the card looks valid
 function checkCard({ numero, expiration, cvc }) {
-    if (!/^\d{16}$/.test(numero.replace(/\s/g, ''))) return 'Numéro de carte invalide (16 chiffres)'
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiration)) return "Date d'expiration invalide (format MM/AA)"
-    if (!/^\d{3}$/.test(cvc)) return 'Cryptogramme invalide (3 chiffres)'
+    if (!/^\d{16}$/.test(numero.replace(/\s/g, ''))) return t('errors.invalidCard')
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiration)) return t('errors.invalidExpiration')
+    if (!/^\d{3}$/.test(cvc)) return t('errors.invalidCvc')
 
     // a card is valid until the end of its expiration month
     const [mois, annee] = expiration.split('/').map(Number)
-    if (new Date(2000 + annee, mois) < new Date()) return 'Carte expirée'
+    if (new Date(2000 + annee, mois) < new Date()) return t('errors.cardExpired')
     return null
 }
 
@@ -133,22 +132,22 @@ function generateCode() {
 }
 
 function buildMail(destinataire, tickets) {
-    const liste = tickets.map(t => `- ${t.nom} : ${t.code}`).join('\n')
+    const liste = tickets.map(b => t('cart.mailTicket', { name: b.nom, code: b.code })).join('\n')
     // send through the shared mail service
     return sendMail(
         destinataire,
-        `Vos billets - ${NOM_EVENEMENT}`,
-        `Merci pour votre achat !\n\nVoici vos billets :\n${liste}\n\nPrésentez ces codes à l'entrée.`
+        t('cart.mailSubject', { event: t('ticketing.eventName') }),
+        t('cart.mailBody', { tickets: liste })
     )
 }
 
 // async because the real version will be a request to the api
 async function checkout({ email, carte }) {
-    if (panier.value.length === 0) return errorResponse(400, 'Votre panier est vide')
+    if (panier.value.length === 0) return errorResponse(400, t('errors.cartEmpty'))
 
     // the account email wins over the typed one
     const destinataire = getBuyerEmail() || email
-    if (!REGEX_EMAIL.test(destinataire || '')) return errorResponse(400, 'Adresse mail invalide')
+    if (!REGEX_EMAIL.test(destinataire || '')) return errorResponse(400, t('errors.invalidEmail'))
 
     const erreurCarte = checkCard(carte)
     if (erreurCarte) return errorResponse(400, erreurCarte)
@@ -157,7 +156,7 @@ async function checkout({ email, carte }) {
     const tickets = []
     for (const ligne of getCartLines()) {
         for (let i = 0; i < ligne.quantite; i++) {
-            tickets.push({ nom: ligne.nom, code: generateCode() })
+            tickets.push({ nom: localized(ligne, 'nom'), code: generateCode() })
         }
     }
 

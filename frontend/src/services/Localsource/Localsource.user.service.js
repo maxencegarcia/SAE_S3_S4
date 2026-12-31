@@ -2,6 +2,7 @@ import { users as dataUsers, bannedEmails as dataBannedEmails } from "../../data
 import { userRoles, userStatus } from "../../constants/data-constants.js";
 import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
 import { loadFromLocalStorage, saveToLocalStorage, storageKeys } from "../../utils/storage.js";
+import { t } from '../../i18n/index.js'
 
 const users = loadFromLocalStorage(storageKeys.USERS, dataUsers);
 const bannedEmails = loadFromLocalStorage(storageKeys.BANNED_EMAILS, dataBannedEmails);
@@ -49,16 +50,16 @@ export function internalGetCurrentUser() {
 async function getCurrentUser() {
     const session = JSON.parse(localStorage.getItem('user') || 'null')
     if (!session)
-        return errorResponse(401, "Non connecté");
+        return errorResponse(401, t('errors.notConnected'));
 
 
     const account = users.find(u => String(u.id) === String(session.id) && u.role === session.role);
     if (!account)
-        return errorResponse(401, "Aucun utilisateur connecté");
+        return errorResponse(401, t('errors.notConnected'));
 
     if (isUserBanned(account)) {
         localStorage.removeItem('user')
-        return errorResponse(401, "Session expirée");
+        return errorResponse(401, t('errors.sessionExpired'));
     }
     return okResponse({ ...session });
 }
@@ -69,7 +70,7 @@ async function requireRole(role) {
         return response;
     }
     const user = response.data;
-    return user?.role === role ? okResponse(user) : errorResponse(403, "Accès refusé");
+    return user?.role === role ? okResponse(user) : errorResponse(403, t('errors.accessDenied'));
 }
 
 // L'utilisateur connecté peut agir sur son propre compte, l'organisateur sur tous
@@ -79,7 +80,7 @@ async function requireSelfOrOrganizer(id) {
         return response;
     const user = response.data;
     if (user.role !== userRoles.ORGANIZER && String(user.id) !== String(id))
-        return errorResponse(403, "Accès refusé");
+        return errorResponse(403, t('errors.accessDenied'));
     return response;
 }
 
@@ -87,10 +88,10 @@ async function login(login, password) {
     const user = users.find(u => u.login === login);
 
     if (!user || user.password !== password)
-        return errorResponse(401, 'Login ou mot de passe incorrect');
+        return errorResponse(401, t('errors.badCredentials'));
 
     if (isUserBanned(user))
-        return errorResponse(403, 'Ce compte a été banni');
+        return errorResponse(403, t('errors.accountBanned'));
 
     const session = { id: user.id, login: user.login, role: user.role, sessionId: crypto.randomUUID() };
     return okResponse(session);
@@ -119,19 +120,19 @@ async function getUsers() {
 // Fonction interne : utilisée par les autres services de la source locale
 function createUser({ login, password, email, role, status }) {
     if (!login || !email || !role || !status)
-        return errorResponse(400, 'Tous les champs sont obligatoires');
+        return errorResponse(400, t('errors.allFieldsRequired'));
 
     if (!Object.values(userRoles).includes(role))
-        return errorResponse(400, 'Rôle invalide');
+        return errorResponse(400, t('errors.invalidRole'));
 
     if (!Object.values(userStatus).includes(status))
-        return errorResponse(400, 'Statut invalide');
+        return errorResponse(400, t('errors.invalidStatus'));
 
     if (isEmailBanned(email))
-        return errorResponse(403, 'Cette adresse email est bannie');
+        return errorResponse(403, t('errors.emailBanned'));
 
     if (users.some(u => u.login === login || u.email === email))
-        return errorResponse(409, 'Ce login ou cet email est déjà utilisé');
+        return errorResponse(409, t('errors.loginOrEmailTaken'));
 
     const user = { id: nextUserId(), login, password, email, role, status };
     users.push(user);
@@ -143,7 +144,7 @@ function createUser({ login, password, email, role, status }) {
 // Inscription publique : uniquement des utilisateurs « public enregistré »
 async function register({ login, password, email }) {
     if (!password)
-        return errorResponse(400, 'Tous les champs sont obligatoires');
+        return errorResponse(400, t('errors.allFieldsRequired'));
 
     return createUser({ login, password, email, role: userRoles.USER, status: userStatus.REGISTERED });
 }
@@ -155,7 +156,7 @@ async function removeUserAccount(id) {
 
     const index = users.findIndex(u => String(u.id) === String(id));
     if (index === -1)
-        return errorResponse(404, "Utilisateur inexistant");
+        return errorResponse(404, t('errors.userNotFound'));
 
     users.splice(index, 1);
     saveUsers();
@@ -170,14 +171,14 @@ async function modifyAccount(id, { login, password, email }) {
 
     const user = users.find(u => String(u.id) === String(id));
     if (!user)
-        return errorResponse(404, "Utilisateur inexistant");
+        return errorResponse(404, t('errors.userNotFound'));
 
     if (email && isEmailBanned(email))
-        return errorResponse(403, 'Cette adresse email est bannie');
+        return errorResponse(403, t('errors.emailBanned'));
     if (login && users.some(u => u.login === login && u.id !== user.id))
-        return errorResponse(409, 'Ce login est déjà utilisé');
+        return errorResponse(409, t('errors.loginTaken'));
     if (email && users.some(u => u.email === email && u.id !== user.id))
-        return errorResponse(409, 'Cet email est déjà utilisé');
+        return errorResponse(409, t('errors.emailTaken'));
 
     if (login) user.login = login;
     if (password) user.password = password;
@@ -197,7 +198,7 @@ async function banUser(id) {
 
     const user = users.find(u => String(u.id) === String(id));
     if (!user)
-        return errorResponse(404, "Utilisateur inexistant");
+        return errorResponse(404, t('errors.userNotFound'));
     if (user.role === userRoles.ORGANIZER)
         return errorResponse(403, "Un organisateur ne peut pas être banni");
     if (user.status === userStatus.BANNED)
@@ -222,7 +223,7 @@ async function unbanUser(id) {
 
     const user = users.find(u => String(u.id) === String(id));
     if (!user)
-        return errorResponse(404, "Utilisateur inexistant");
+        return errorResponse(404, t('errors.userNotFound'));
     if (!isUserBanned(user))
         return errorResponse(409, "Cet utilisateur n'est pas banni");
 

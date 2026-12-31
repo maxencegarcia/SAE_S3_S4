@@ -1,5 +1,6 @@
 
 import * as LocalSource from "./Localsource/Localsource.participation-requests.service.js";
+import { t } from '../i18n/index.js'
 
 
 async function proposeParticipationRequestFromLocalSource(request) {
@@ -11,7 +12,7 @@ async function proposeParticipationRequest(request) {
     try {
         response = await proposeParticipationRequestFromLocalSource(request)
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de l'envoi de la demande" }
+        response = { error: 1, status: 500, data: t('errors.requestFailed') }
     }
     return response
 }

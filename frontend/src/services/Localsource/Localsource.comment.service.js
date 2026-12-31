@@ -3,6 +3,7 @@ import {loadFromLocalStorage, saveToLocalStorage, storageKeys} from "../../utils
 import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.js";
 import {offeringType} from "../../constants/data-constants.js";
 import LocalSourceOfferingsService, {getOfferings} from "./Localsource.offering.service.js";
+import { t } from '../../i18n/index.js'
 
 const comments = loadFromLocalStorage(storageKeys.COMMENTS, dataComments);
 
@@ -20,7 +21,7 @@ async function getCommentsOffering(offeringId) {
 
     const offering = offeringResponse.data;
     if (offering.type !== offeringType.COMMENTS)
-        return errorResponse(400, "Aucun service de commentaires portant cet id");
+        return errorResponse(400, t('errors.notCommentsOffering'));
 
     return okResponse(offering);
 }
@@ -28,7 +29,7 @@ async function getCommentsOffering(offeringId) {
 async function getComments(offeringId) {
     offeringId = Number(offeringId);
     if (!Number.isInteger(offeringId))
-        return errorResponse(400, "Id invalide");
+        return errorResponse(400, t('errors.invalidId'));
 
     const offeringResponse = await getCommentsOffering(offeringId);
     if (isErrorResponse(offeringResponse))
@@ -45,22 +46,22 @@ async function getComments(offeringId) {
 function validComment(author, message, rating) {
     const authorTrim = author?.trim();
     if (!authorTrim)
-        return errorResponse(400, "Auteur vide");
+        return errorResponse(400, t('errors.authorRequired'));
 
     const messageTrim = message?.trim();
     if (!messageTrim)
-        return errorResponse(400,"Message vide");
+        return errorResponse(400,t('errors.messageRequired'));
 
     rating = Number(rating)
     if (!Number.isInteger(rating) || rating<1 || rating>5)
-        return errorResponse(400,"La note doit être un entier compris entre 1 et 5");
+        return errorResponse(400,t('errors.invalidRating'));
 
     return okResponse({ author: authorTrim, message: messageTrim, rating });
 }
 async function createComment(offeringId, author, message, rating) {
     offeringId = Number(offeringId);
     if (!Number.isInteger(offeringId))
-        return errorResponse(400, "Id invalide");
+        return errorResponse(400, t('errors.invalidId'));
 
     const offeringResponse = await getCommentsOffering(offeringId);
     if (isErrorResponse(offeringResponse))

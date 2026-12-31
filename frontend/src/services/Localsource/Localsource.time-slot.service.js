@@ -4,6 +4,7 @@ import { offeringType} from "../../constants/data-constants.js";
 import { errorResponse, isErrorResponse, okResponse } from "../../utils/response.js";
 import LocalSourceOfferingsService from "./Localsource.offering.service.js";
 import LocalsourceUserService from "./Localsource.user.service.js";
+import { t } from '../../i18n/index.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -37,7 +38,7 @@ async function getTimeSlotOffering(offeringId) {
     if (isErrorResponse(response))
         return response;
     if (response.data.type !== offeringType.TIMESLOT)
-        return errorResponse(400, "Ce service ne propose pas de créneaux");
+        return errorResponse(400, t('errors.notTimeSlotOffering'));
     return response;
 }
 
@@ -51,7 +52,7 @@ async function requireManagedOffering(offeringId) {
 
 function findTimeSlot(id) {
     const timeSlot = timeSlots.find(s => s.id === Number(id));
-    return timeSlot ? okResponse(timeSlot) : errorResponse(404, "Aucun créneau portant cet id");
+    return timeSlot ? okResponse(timeSlot) : errorResponse(404, t('errors.timeSlotNotFound'));
 }
 
 async function getTimeSlots(offeringId) {
@@ -73,20 +74,20 @@ async function createTimeSlot(offeringId, { startAt, endAt, capacity, maxSeatsPe
     const start = new Date(startAt);
     const end = new Date(endAt);
     if (!startAt || !endAt || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
-        return errorResponse(400, "Les dates de début et de fin sont obligatoires");
+        return errorResponse(400, t('errors.datesRequired'));
     if (end <= start)
-        return errorResponse(400, "La fin du créneau doit être après son début");
+        return errorResponse(400, t('errors.endBeforeStart'));
 
     capacity = Number(capacity);
     if (!Number.isInteger(capacity) || capacity <= 0)
-        return errorResponse(400, "Le nombre de places doit être un entier supérieur à 0");
+        return errorResponse(400, t('errors.invalidSeats'));
 
     if (maxSeatsPerReservation === "" || maxSeatsPerReservation === undefined)
         maxSeatsPerReservation = null;
     if (maxSeatsPerReservation !== null) {
         maxSeatsPerReservation = Number(maxSeatsPerReservation);
         if (!Number.isInteger(maxSeatsPerReservation) || maxSeatsPerReservation <= 0)
-            return errorResponse(400, "La limite de places par reservation doit etre un entier superieur a 0");
+            return errorResponse(400, t('errors.invalidMaxSeats'));
     }
 
     const timeSlot = {
@@ -157,25 +158,25 @@ async function createReservation(timeSlotId, { name, email, nbSeats }) {
 
     name = (name || account?.login || '').trim();
     if (!name || name.length > 100)
-        return errorResponse(400, "Le nom est obligatoire et ne doit pas dépasser 100 caractères");
+        return errorResponse(400, t('errors.invalidName'));
     email = (email || account?.email || '').trim();
     if (!EMAIL_REGEX.test(email))
-        return errorResponse(400, "Adresse email invalide");
+        return errorResponse(400, t('errors.invalidEmail'));
     nbSeats = Number(nbSeats);
     if (!Number.isInteger(nbSeats) || nbSeats <= 0)
-        return errorResponse(400, "Le nombre de places doit être un entier supérieur à 0");
+        return errorResponse(400, t('errors.invalidSeats'));
 
     const maxSeats = timeSlot.maxSeatsPerReservation;
     if (maxSeats !== null && nbSeats > maxSeats)
-        return errorResponse(400, `Ce creneau limite les reservations a ${maxSeats} places`);
+        return errorResponse(400, t('errors.maxSeats', maxSeats));
 
     if (account && reservations.some(r => r.timeSlotId === timeSlot.id && r.userId === account.id))
-        return errorResponse(409, "Vous avez déjà réservé ce créneau");
+        return errorResponse(409, t('errors.alreadyReserved'));
     const remaining = withRemaining(timeSlot).remaining;
     if (remaining <= 0)
-        return errorResponse(409, "Ce créneau est complet");
+        return errorResponse(409, t('errors.timeSlotFull'));
     if (nbSeats > remaining)
-        return errorResponse(409, `Il ne reste que ${remaining} place(s) sur ce créneau`);
+        return errorResponse(409, t('errors.notEnoughSeats', remaining));
 
     const reservation = {
         id: nextId(reservations),
@@ -199,7 +200,7 @@ async function deleteReservation(id) {
 
     const index = reservations.findIndex(r => r.id === Number(id));
     if (index === -1)
-        return errorResponse(404, "Aucune réservation portant cet id");
+        return errorResponse(404, t('errors.reservationNotFound'));
 
     const reservation = reservations[index];
     if (reservation.userId !== userResponse.data.id) {

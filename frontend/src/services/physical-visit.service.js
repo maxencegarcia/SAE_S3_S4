@@ -1,4 +1,5 @@
 import LocalSource from "./Localsource/Localsource.physical-visit.service.js";
+import { t } from '../i18n/index.js'
 
 async function getPhysicalVisitsCountFromLocalSource(offeringId) {
     return LocalSource.getPhysicalVisitsCount(offeringId)
@@ -9,7 +10,7 @@ async function getPhysicalVisitsCount(offeringId) {
     try {
         response = await getPhysicalVisitsCountFromLocalSource(offeringId)
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de la lecture du nombre de visites" }
+        response = { error: 1, status: 500, data: t('errors.visitsFailed') }
     }
     return response
 }
@@ -23,7 +24,7 @@ async function createPhysicalVisit(offeringId, number) {
     try {
         response = await createPhysicalVisitFromLocalSource(offeringId, number)
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de l'enregistrement de la visite" }
+        response = { error: 1, status: 500, data: t('errors.createVisitFailed') }
     }
     return response
 }
@@ -37,7 +38,7 @@ async function getPhysicalVisits(offeringId) {
     try {
         response = await getPhysicalVisitsFromLocalSource(offeringId)
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de la lecture des visites" }
+        response = { error: 1, status: 500, data: t('errors.visitsFailed') }
     }
     return response
 }

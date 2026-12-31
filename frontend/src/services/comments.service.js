@@ -1,4 +1,5 @@
 import LocalSource from "./Localsource/Localsource.comment.service.js";
+import { t } from '../i18n/index.js'
 
 async function getCommentsFromLocalSource(offeringId) {
     return LocalSource.getComments(offeringId)
@@ -9,7 +10,7 @@ async function getComments(offeringId) {
     try {
         response = await getCommentsFromLocalSource(offeringId)
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de la lecture des commentaires" }
+        response = { error: 1, status: 500, data: t('errors.commentsFailed') }
     }
     return response
 }
@@ -23,7 +24,7 @@ async function createComment(offeringId, author, message, rating) {
     try {
         response = await createCommentFromLocalSource(offeringId, author, message, rating)
     } catch (err) {
-        response = { error: 1, status: 500, data: "Erreur lors de l'enregistrement du commentaire" }
+        response = { error: 1, status: 500, data: t('errors.createCommentFailed') }
     }
     return response
 }
