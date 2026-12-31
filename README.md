@@ -17,6 +17,12 @@ orgaadmin
 password :
 admin123
 
+utilisateur :
+login :
+user
+password :
+user
+
 
 
 
@@ -75,3 +81,15 @@ found 0 vulnerabilities
 node server.js
 
 npm install express mysql2 cors bcrypt
+
+
+## API (backend)
+
+1. Créer une base MySQL vide puis y importer `backend/sql/database.sql` (le script supprime et recrée les tables ; MySQL 8.0.13 ou plus récent) :
+   `mysql -u <utilisateur> -p <base> < backend/sql/database.sql`
+2. Copier `backend/.env.example` en `backend/.env` et le compléter.
+3. `cd backend && npm install && npm run dev`
+
+Swagger : http://localhost:3000/api-docs. Appeler `POST /auth/login`, puis coller le `sessionId` dans **Authorize** pour tester les routes protégées.
+
+Format des réponses : `{ error: 0, status: 200, data: { visits: [...] } }`, ou `{ error: 1, status: 404, data: "message" }` en cas d'erreur.
