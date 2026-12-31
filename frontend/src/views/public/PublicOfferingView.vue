@@ -1,11 +1,11 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useOfferingStore } from '../store/offering.store.js'
-import { offeringType } from '../constants/data-constants.js'
-import PhysicalVisitsView from './PhysicalVisitsView.vue'
-import CommentsView from "./CommentsView.vue";
-import TimeSlotsView from "./TimeSlotsView.vue";
+import { useOfferingStore } from '../../store/offering.store.js'
+import { offeringType } from '../../constants/data-constants.js'
+import PhysicalVisitsView from '../../components/offerings/PhysicalVisits.vue'
+import CommentsView from "../../components/offerings/Comments.vue";
+import TimeSlotsView from "../../components/offerings/TimeSlots.vue";
 
 const props = defineProps({ offeringId: { type: Number, required: true } })
 
@@ -26,6 +26,6 @@ const offeringComponents = {
 <template>
   <component v-if="offering && offeringComponents[offering.type]"
              :is="offeringComponents[offering.type]" :offering="offering" />
-  <p v-else class="text-muted fst-italic">Prestation introuvable.</p>
+  <p v-else class="text-muted fst-italic">Service introuvable.</p>
 </template>
 

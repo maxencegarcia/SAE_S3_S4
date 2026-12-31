@@ -1,10 +1,10 @@
 <script setup>
 
-import {offeringType, userRoles} from "../constants/data-constants.js";
+import {offeringType, userRoles} from "../../constants/data-constants.js";
 import {computed, ref, watch} from "vue";
-import CommentsService from "../services/comments.service.js";
-import {errorResponse, isErrorResponse} from "../utils/response.js";
-import UserService from "../services/user.service.js";
+import CommentsService from "../../services/comments.service.js";
+import {errorResponse, isErrorResponse} from "../../utils/response.js";
+import UserService from "../../services/user.service.js";
 
 const props = defineProps({
   offering: {
@@ -19,7 +19,7 @@ const backLinks = {
   [userRoles.ORGANIZER]: '/organisateur',
 }
 
-const backLink = computed(() => backLinks[userRole.value] ?? `/prestations/prestataire/${props.offering.userId}`);
+const backLink = computed(() => backLinks[userRole.value] ?? `/prestataires/${props.offering.userId}`);
 
 const userRole = ref(null);
 const comments = ref([]);

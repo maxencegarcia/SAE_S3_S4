@@ -26,7 +26,7 @@ async function reject() {
 }
 
 function goBack() {
-  router.push(`/organisateur/demandes-prestation/details/${requestId}`)
+  router.push(`/organisateur/demandes-participation/${requestId}`)
 }
 </script>
 
@@ -39,7 +39,7 @@ function goBack() {
         <!-- after reject -->
         <template v-if="sentMail">
           <MailPreview :mail="sentMail" />
-          <router-link to="/organisateur/demandes-prestation">Retour aux demandes</router-link>
+          <router-link to="/organisateur/demandes-participation">Retour aux demandes</router-link>
         </template>
 
         <form v-else class="card" @submit.prevent="reject">

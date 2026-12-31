@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import TicketService from '../services/ticket.service.js'
+import TicketService from '../../services/ticket.service.js'
 
 const billets = TicketService.getBilletsFromLocalSource().data
 const message = ref('')

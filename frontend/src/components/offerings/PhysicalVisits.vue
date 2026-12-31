@@ -1,10 +1,10 @@
 <script setup>
 import {computed, ref, watch} from "vue"
-import PhysicalVisitService from "../services/physical-visit.service.js";
-import {isErrorResponse} from "../utils/response.js";
-import UserService from "../services/user.service.js";
-import {offeringType, userRoles} from "../constants/data-constants.js";
-import {formatDateTime} from "../utils/date.js";
+import PhysicalVisitService from "../../services/physical-visit.service.js";
+import {isErrorResponse} from "../../utils/response.js";
+import UserService from "../../services/user.service.js";
+import {offeringType, userRoles} from "../../constants/data-constants.js";
+import {formatDateTime} from "../../utils/date.js";
 
 const props = defineProps({
   offering: {
@@ -22,7 +22,7 @@ const isProviderConnected = ref(false)
 const visitNumber = ref(1);
 
 const backLink = computed(() =>
-    isProviderConnected.value ? '/prestataire' : `/prestations/prestataire/${props.offering.userId}`)
+    isProviderConnected.value ? '/prestataire' : `/prestataires/${props.offering.userId}`)
 
 async function computeCanAdd() {
   const response = await UserService.getCurrentUser();

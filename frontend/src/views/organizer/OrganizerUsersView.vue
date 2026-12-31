@@ -1,8 +1,8 @@
 <script setup>
 import { onMounted, ref } from "vue";
-import UserService from "../services/user.service.js"
-import { userRoles, userStatus } from "../constants/data-constants.js";
-import { isErrorResponse } from "../utils/response.js";
+import UserService from "../../services/user.service.js"
+import { userRoles, userStatus } from "../../constants/data-constants.js";
+import { isErrorResponse } from "../../utils/response.js";
 
 const utilisateurs = ref([])
 const erreur = ref('')

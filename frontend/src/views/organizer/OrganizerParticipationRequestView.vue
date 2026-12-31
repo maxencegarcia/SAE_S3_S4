@@ -64,7 +64,7 @@ async function accept() {
     <!-- after accept -->
     <template v-if="sentMail">
       <MailPreview :mail="sentMail" />
-      <router-link to="/organisateur/demandes-prestation">Retour aux demandes</router-link>
+      <router-link to="/organisateur/demandes-participation">Retour aux demandes</router-link>
     </template>
 
     <template v-else-if="participationRequest">
@@ -98,7 +98,7 @@ async function accept() {
 
       <div class="actions">
         <button class="btn btn-accept" :disabled="locationId === null" @click="accept">Accepter</button>
-        <router-link class="btn btn-reject" :to="`/organisateur/demandes-prestation/refuser/${requestId}`">
+        <router-link class="btn btn-reject" :to="`/organisateur/demandes-participation/${requestId}/refuser`">
           Refuser
         </router-link>
       </div>

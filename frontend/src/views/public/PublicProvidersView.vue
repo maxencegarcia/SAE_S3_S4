@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useProviderStore } from '../store/provider.store.js'
+import { useProviderStore } from '../../store/provider.store.js'
 import {useRoute, useRouter} from "vue-router";
 
 const route = useRoute()
@@ -14,8 +14,6 @@ onMounted(async () => {
   await providerStore.loadProviders()
 })
 </script>
-
-
 
 <template>
   <div class="d-flex flex-column gap-3 w-100">
@@ -30,7 +28,7 @@ onMounted(async () => {
           <div class="card-body">
             <h3>{{ provider.name }}</h3>
             <div v-html="provider.presentation"></div>
-            <router-link class="btn btn-info" :to="`/prestations/prestataire/${provider.userId}`">
+            <router-link class="btn btn-info" :to="`/prestataires/${provider.userId}`">
               Voir sa page
             </router-link>
           </div>
