@@ -24,7 +24,6 @@ async function getOfferingById(id, user) {
         throw new HttpError(403, "ACCES_REFUSE", "Ce service n'est pas public")
 
     return offering
-
 }
 
 async function getOfferings(user) {

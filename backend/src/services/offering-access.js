@@ -16,6 +16,11 @@ function isAccessibleOffering(offering, user) {
     return (offering.isPublic && offering.isActive) || (isOwnerOrOrganizer(offering, user));
 }
 
+function requireType(offering, type) {
+    if (offering.type !== type)
+        throw new HttpError(400, "TYPE_DE_SERVICE_INVALIDE", `Le service ${offering.id} n'est pas de type ${type}`);
+}
+
 // user vaut undefined pour un visiteur non connecté : il n'accède qu'aux services publics et actifs
 async function getAccessibleOffering(id, user) {
     const [rows] = await db.execute(
@@ -29,4 +34,4 @@ async function getAccessibleOffering(id, user) {
     return offering
 }
 
-module.exports = { isOwnerOrOrganizer, requireOwnerOrOrganizer, getAccessibleOffering, isAccessibleOffering }
+module.exports = { isOwnerOrOrganizer, requireOwnerOrOrganizer, getAccessibleOffering, isAccessibleOffering, requireType }

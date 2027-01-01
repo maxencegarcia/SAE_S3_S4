@@ -20,6 +20,7 @@ tags:
   - name: Services
   - name: Créneaux
   - name: Commentaires
+  - name: Comptage de visiteurs
 
 paths:
   /auth/login:
@@ -356,6 +357,86 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /offerings/{offeringId}/physical-visits:
+    get:
+      tags: [Comptage de visiteurs]
+      summary: Lister les comptages d'un service
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 4 }
+      responses:
+        '200': { $ref: '#/components/responses/PhysicalVisits' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Comptage de visiteurs]
+      summary: Ajouter un comptage
+      description: Accessible au prestataire concerné et aux organisateurs. Sans `visitedAt`, la date du moment est utilisée.
+      security: [{ session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 4 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PhysicalVisitInput' }
+            example: { number: 3, visitedAt: '2026-12-12T09:00:00Z' }
+      responses:
+        '201': { $ref: '#/components/responses/PhysicalVisit' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /offerings/{offeringId}/physical-visits/{physicalVisitId}:
+    get:
+      tags: [Comptage de visiteurs]
+      summary: Afficher un comptage
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 4 }
+        - { name: physicalVisitId, in: path, required: true, description: Id du comptage, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/PhysicalVisit' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Comptage de visiteurs]
+      summary: Modifier un comptage
+      description: Accessible au prestataire concerné et aux organisateurs. Les champs absents ne changent pas.
+      security: [{ session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 4 }
+        - { name: physicalVisitId, in: path, required: true, description: Id du comptage, schema: { type: integer, minimum: 1 }, example: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PhysicalVisitPatch' }
+            example: { number: 5 }
+      responses:
+        '200': { $ref: '#/components/responses/PhysicalVisit' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Comptage de visiteurs]
+      summary: Supprimer un comptage
+      description: Accessible au prestataire concerné et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 4 }
+        - { name: physicalVisitId, in: path, required: true, description: Id du comptage, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Deleted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /offerings/{id}/time-slots:
     get:
       tags: [Créneaux]
@@ -568,6 +649,26 @@ components:
               error: { type: integer, example: 0 }
               status: { type: integer, example: 200, description: Même valeur que le code HTTP }
               data: { type: object, properties: { comments: { type: array, items: { $ref: '#/components/schemas/Comment' } } } }
+    PhysicalVisit:
+      description: Le comptage
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { physicalVisit: { $ref: '#/components/schemas/PhysicalVisit' } } }
+    PhysicalVisits:
+      description: Les comptages
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { physicalVisits: { type: array, items: { $ref: '#/components/schemas/PhysicalVisit' } } } }
     TimeSlot:
       description: Le créneau
       content:
@@ -791,6 +892,24 @@ components:
         author: { type: string, maxLength: 100 }
         message: { type: string }
         rating: { type: integer, minimum: 1, maximum: 5 }
+    PhysicalVisit:
+      type: object
+      properties:
+        id: { type: integer }
+        offeringId: { type: integer }
+        number: { type: integer, minimum: 1 }
+        visitedAt: { type: string, format: date-time }
+    PhysicalVisitInput:
+      type: object
+      required: [number]
+      properties:
+        number: { type: integer, minimum: 1 }
+        visitedAt: { type: string, format: date-time }
+    PhysicalVisitPatch:
+      type: object
+      properties:
+        number: { type: integer, minimum: 1 }
+        visitedAt: { type: string, format: date-time }
     TimeSlot:
       type: object
       properties:
