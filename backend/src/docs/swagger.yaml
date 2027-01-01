@@ -19,6 +19,7 @@ tags:
   - name: Emplacements
   - name: Services
   - name: Créneaux
+  - name: Commentaires
 
 paths:
   /auth/login:
@@ -296,6 +297,65 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /offerings/{offeringId}/comments:
+    get:
+      tags: [Commentaires]
+      summary: Lister les commentaires d'un livre d'or
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 5 }
+      responses:
+        '200': { $ref: '#/components/responses/Comments' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Commentaires]
+      summary: Laisser un commentaire, avec ou sans compte
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 5 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentInput' }
+            example: { author: Zoé, message: Super stand, rating: 5 }
+      responses:
+        '201': { $ref: '#/components/responses/Comment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /offerings/{offeringId}/comments/{commentId}:
+    get:
+      tags: [Commentaires]
+      summary: Afficher un commentaire
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 5 }
+        - { name: commentId, in: path, required: true, description: Id du commentaire, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Comment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Commentaires]
+      summary: Supprimer un commentaire
+      description: Accessible au prestataire concerné et aux organisateurs.
+      security: [{ session: [] }]
+      parameters:
+        - { name: offeringId, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 5 }
+        - { name: commentId, in: path, required: true, description: Id du commentaire, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Deleted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /offerings/{id}/time-slots:
     get:
       tags: [Créneaux]
@@ -488,6 +548,26 @@ components:
               error: { type: integer, example: 0 }
               status: { type: integer, example: 200, description: Même valeur que le code HTTP }
               data: { type: object, properties: { offerings: { type: array, items: { $ref: '#/components/schemas/Offering' } } } }
+    Comment:
+      description: Le commentaire
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { comment: { $ref: '#/components/schemas/Comment' } } }
+    Comments:
+      description: Les commentaires
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { comments: { type: array, items: { $ref: '#/components/schemas/Comment' } } } }
     TimeSlot:
       description: Le créneau
       content:
@@ -695,6 +775,22 @@ components:
         description: { type: string, nullable: true }
         isPublic: { type: boolean }
         isActive: { type: boolean }
+    Comment:
+      type: object
+      properties:
+        id: { type: integer }
+        offeringId: { type: integer }
+        author: { type: string }
+        message: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        createdAt: { type: string, format: date-time }
+    CommentInput:
+      type: object
+      required: [author, message, rating]
+      properties:
+        author: { type: string, maxLength: 100 }
+        message: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
     TimeSlot:
       type: object
       properties:

@@ -4,4 +4,10 @@ const userRoles = Object.freeze({
     ORGANIZER : "organizer"
 })
 
-module.exports = {userRoles};
+const offeringTypes = Object.freeze({
+    PHYSICAL_VISITS : "physicalVisitsCount",
+    GUESTBOOK : "guestBook",
+    TIME_SLOTS : "timeSlot"
+})
+
+module.exports = {userRoles, offeringTypes};
