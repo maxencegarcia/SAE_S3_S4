@@ -220,7 +220,14 @@
     "attendeesFailed": "Error while loading the attendees",
     "myReservationsFailed": "Error while loading your bookings",
     "reserveFailed": "Error while booking",
-    "cancelReservationFailed": "Error while cancelling the booking"
+    "cancelReservationFailed": "Error while cancelling the booking",
+    "commentNotFound": "No comment with this id",
+    "deleteCommentFailed": "Failed to delete the comment",
+    "tooManyComments": "Too many comments, try again in a minute",
+    "visitNotFound": "No visit with this id",
+    "visitInFuture": "The visit date cannot be in the future",
+    "updateVisitFailed": "Failed to update the visit",
+    "deleteVisitFailed": "Failed to delete the visit"
   },
   "offeringTypes": {
     "timeSlot": "Bookable time slots",

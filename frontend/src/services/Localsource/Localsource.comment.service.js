@@ -4,6 +4,7 @@ import {errorResponse, isErrorResponse, okResponse} from "../../utils/response.j
 import {offeringType} from "../../constants/data-constants.js";
 import LocalSourceOfferingsService, {getOfferings} from "./Localsource.offering.service.js";
 import { t } from '../../i18n/index.js'
+import {requireSelfOrOrganizer} from "./Localsource.user.service.js";
 
 const comments = loadFromLocalStorage(storageKeys.COMMENTS, dataComments);
 
@@ -58,6 +59,7 @@ function validComment(author, message, rating) {
 
     return okResponse({ author: authorTrim, message: messageTrim, rating });
 }
+
 async function createComment(offeringId, author, message, rating) {
     offeringId = Number(offeringId);
     if (!Number.isInteger(offeringId))
@@ -66,6 +68,13 @@ async function createComment(offeringId, author, message, rating) {
     const offeringResponse = await getCommentsOffering(offeringId);
     if (isErrorResponse(offeringResponse))
         return offeringResponse;
+
+    const MAX_COMMENTS_PER_MINUTE = 5;
+
+    const oneMinuteAgo = Date.now() - 60_000;
+    const recentComments = comments.filter(c => new Date(c.createdAt).getTime() > oneMinuteAgo);
+    if (recentComments.length >= MAX_COMMENTS_PER_MINUTE)
+        return errorResponse(429, t('errors.tooManyComments'));
 
     const validation = validComment(author, message, rating);
     if (isErrorResponse(validation))
@@ -77,8 +86,35 @@ async function createComment(offeringId, author, message, rating) {
     return okResponse({...added});
 }
 
+async function deleteComment(offeringId, commentId) {
+    offeringId = Number(offeringId);
+    if (!Number.isInteger(offeringId))
+        return errorResponse(400, t('errors.invalidId'));
+
+    commentId = Number(commentId);
+    if (!Number.isInteger(commentId))
+        return errorResponse(400, t('errors.invalidId'));
+
+    const offeringResponse = await getCommentsOffering(offeringId);
+    if (isErrorResponse(offeringResponse))
+        return offeringResponse;
+
+    const ownerResponse = await requireSelfOrOrganizer(offeringResponse.data.userId);
+    if (isErrorResponse(ownerResponse))
+        return ownerResponse;
+
+    const index = comments.findIndex(c => (c.id === commentId && c.offeringId === offeringId));
+    if (index===-1)
+        return errorResponse(404, t("errors.commentNotFound"));
+
+    comments.splice(index, 1);
+    saveComments();
+
+    return okResponse({id : commentId})
+}
+
 export default {
-    getCommentsOffering,
     getComments,
-    createComment
+    createComment,
+    deleteComment
 }

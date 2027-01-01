@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useOfferingStore } from '../../store/offering.store.js'
 import { offeringType } from '../../constants/data-constants.js'
 import PhysicalVisitsView from '../../components/offerings/PhysicalVisits.vue'
-import CommentsView from "../../components/offerings/Comments.vue";
+import CommentsView from "../../components/offerings/comments/OfferingComments.vue";
 import TimeSlotsView from "../../components/offerings/TimeSlots.vue";
 
 const props = defineProps({ offeringId: { type: Number, required: true } })

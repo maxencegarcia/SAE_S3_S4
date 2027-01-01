@@ -74,7 +74,7 @@ async function requireRole(role) {
 }
 
 // L'utilisateur connecté peut agir sur son propre compte, l'organisateur sur tous
-async function requireSelfOrOrganizer(id) {
+export async function requireSelfOrOrganizer(id) {
     const response = await getCurrentUser();
     if (isErrorResponse(response))
         return response;

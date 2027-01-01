@@ -220,7 +220,14 @@
     "attendeesFailed": "Erreur lors de la lecture des inscrits",
     "myReservationsFailed": "Erreur lors de la lecture de vos réservations",
     "reserveFailed": "Erreur lors de la réservation",
-    "cancelReservationFailed": "Erreur lors de l'annulation de la réservation"
+    "cancelReservationFailed": "Erreur lors de l'annulation de la réservation",
+    "commentNotFound": "Aucun commentaire portant cet id",
+    "deleteCommentFailed": "Erreur lors de la suppression du commentaire",
+    "tooManyComments": "Trop de commentaires, réessayez dans une minute",
+    "visitNotFound": "Aucune visite portant cet id",
+    "visitInFuture": "La date de visite ne peut pas être dans le futur",
+    "updateVisitFailed": "Erreur lors de la modification de la visite",
+    "deleteVisitFailed": "Erreur lors de la suppression de la visite"
   },
   "offeringTypes": {
     "timeSlot": "Créneaux à réserver",

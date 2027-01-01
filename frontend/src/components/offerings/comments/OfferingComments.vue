@@ -1,12 +1,13 @@
 <script setup>
 
-import {offeringType, userRoles} from "../../constants/data-constants.js";
+import {offeringType, userRoles} from "../../../constants/data-constants.js";
 import {computed, ref, watch} from "vue";
-import CommentsService from "../../services/comments.service.js";
-import {errorResponse, isErrorResponse} from "../../utils/response.js";
-import UserService from "../../services/user.service.js";
+import CommentsService from "../../../services/comments.service.js";
+import {errorResponse, isErrorResponse} from "../../../utils/response.js";
+import UserService from "../../../services/user.service.js";
 import {useI18n} from "vue-i18n";
-import {localized} from "../../i18n/index.js";
+import {localized} from "../../../i18n/index.js";
+import Comment from "./Comment.vue";
 
 const props = defineProps({
   offering: {
@@ -27,10 +28,11 @@ const { t } = useI18n();
 const userRole = ref(null);
 const comments = ref([]);
 const loadError = ref(null);
-const createError = ref(null);
+const apiError = ref(null);
+
 const info = ref(null);
 
-const isProviderConnected = ref(false);
+const canManage = ref(false);
 
 const rating = ref(1);
 const message = ref("");
@@ -52,24 +54,24 @@ watch( () => (props.offering), async function() {
 
   const userResponse = await UserService.getCurrentUser();
   if (isErrorResponse(userResponse)) {
-    isProviderConnected.value = false;
+    canManage.value = false;
     userRole.value = null;
     return;
   }
 
   const user = userResponse.data;
-  isProviderConnected.value = (user.id === props.offering.userId && user.role === userRoles.PROVIDER);
+  canManage.value = (user.id === props.offering.userId && user.role === userRoles.PROVIDER || user.role === userRoles.ORGANIZER);
   userRole.value = user.role;
 
 }, {immediate : true})
 
 
 async function createComment() {
-  createError.value = null;
+  apiError.value = null;
 
   const createResponse = await CommentsService.createComment(props.offering.id, author.value, message.value, rating.value);
   if (isErrorResponse(createResponse)) {
-    createError.value = createResponse.data;
+    apiError.value = createResponse.data;
     return;
   }
 
@@ -77,6 +79,18 @@ async function createComment() {
   rating.value=1;
   message.value="";
   author.value="";
+
+  await loadComments();
+}
+
+async function deleteComment(commentId) {
+  apiError.value =false;
+
+  const deleteResponse = await CommentsService.deleteComment(props.offering.id, commentId);
+  if (isErrorResponse(deleteResponse)) {
+    apiError.value = deleteResponse.data;
+    return;
+  }
 
   await loadComments();
 }
@@ -89,7 +103,7 @@ async function createComment() {
     <h2>{{ localized(offering, 'name') }}</h2>
     <p v-if="offering.description">{{ localized(offering, 'description') }}</p>
 
-    <form v-if="!isProviderConnected" class="comment-form d-flex flex-column gap-2" @submit.prevent="createComment">
+    <form v-if="!canManage" class="comment-form d-flex flex-column gap-2" @submit.prevent="createComment">
       <label for="comment-author">{{ $t('comments.name') }}</label>
       <input id="comment-author" v-model="author" class="form-control" required maxlength="50">
 
@@ -102,17 +116,17 @@ async function createComment() {
       </select>
 
       <button type="submit" class="btn btn-info align-self-start">{{ $t('comments.publish') }}</button>
-      <p v-if="createError" class="text-danger">{{ createError }}</p>
-      <p v-else-if="info" class="text-success">{{ info }}</p>
+      <p v-if="info && !apiError" class="text-success">{{ info }}</p>
     </form>
+
+    <p v-if="apiError" class="text-danger">{{ apiError }}</p>
 
     <p v-if="loadError" class="text-danger">{{ loadError }}</p>
     <p v-else-if="comments.length === 0" class="text-muted fst-italic">{{ $t('comments.empty') }}</p>
     <template v-else>
-      <article v-for="comment in comments" :key="comment.id" class="comment">
-        <strong>{{ comment.author }}</strong> · {{ comment.rating }}/5
-        <p class="mb-0">{{ comment.message }}</p>
-      </article>
+      <Comment v-for="comment in comments" :key="comment.id"
+               :display-data="{ ...comment, canManage }"
+               @delete="deleteComment" />
     </template>
   </div>
 </template>

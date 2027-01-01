@@ -29,7 +29,22 @@ async function createComment(offeringId, author, message, rating) {
     return response
 }
 
+async function deleteCommentFromLocalSource(offeringId, commentId) {
+    return LocalSource.deleteComment(offeringId, commentId)
+}
+
+async function deleteComment(offeringId, commentId) {
+    let response = null
+    try {
+        response = await deleteCommentFromLocalSource(offeringId, commentId)
+    } catch (err) {
+        response = { error: 1, status: 500, data: t('errors.deleteCommentFailed') }
+    }
+    return response
+}
+
 export default {
     getComments,
-    createComment
+    createComment,
+    deleteComment
 }
