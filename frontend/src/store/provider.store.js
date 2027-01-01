@@ -35,7 +35,18 @@ export const useProviderStore = defineStore('provider', () => {
         return true;
     }
 
-    // exprort
-    return { providers,  errors, loadProviders,  reset}
-})
+    async function modifyProviderNeeds(userId, needIds) {
+        const response = await ProviderService.modifyProviderNeeds(userId, needIds);
+        if (!treat(response)) {
+            return false;
+        }
+        const index = providers.value.findIndex(p => p.userId === userId);
+        if (index !== -1) {
+            providers.value[index] = response.data;
+        }
+        return true;
+    }
 
+    // exprort
+    return { providers,  errors, loadProviders, modifyProviderNeeds, reset}
+})

@@ -11,6 +11,7 @@
   "dependencies": {
     "@tinymce/tinymce-vue": "^6.3.0",
     "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.4",
     "dompurify": "^3.5.2",
     "pinia": "^3.0.4",
     "tinymce": "^8.12.0",
