@@ -12,6 +12,10 @@ function requireOwnerOrOrganizer(offering, user) {
         throw new HttpError(403, "ACCES_REFUSE", "Vous devez être le prestataire concerné pour y accéder")
 }
 
+function isAccessibleOffering(offering, user) {
+    return (offering.isPublic && offering.isActive) || (isOwnerOrOrganizer(offering, user));
+}
+
 // user vaut undefined pour un visiteur non connecté : il n'accède qu'aux services publics et actifs
 async function getAccessibleOffering(id, user) {
     const [rows] = await db.execute(
@@ -25,4 +29,4 @@ async function getAccessibleOffering(id, user) {
     return offering
 }
 
-module.exports = { isOwnerOrOrganizer, requireOwnerOrOrganizer, getAccessibleOffering }
+module.exports = { isOwnerOrOrganizer, requireOwnerOrOrganizer, getAccessibleOffering, isAccessibleOffering }

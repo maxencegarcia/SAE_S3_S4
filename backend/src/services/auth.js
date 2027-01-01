@@ -22,4 +22,6 @@ async function login(login, password) {
     return { ...user, sessionId: createSession(user) }
 }
 
+
+
 module.exports = { login }

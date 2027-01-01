@@ -70,7 +70,11 @@ function requireChanges(changes) {
         throw new HttpError(400, "AUCUNE_MODIFICATION", "Aucun champ à modifier")
 }
 
+function valueOr(value, defaultValue) {
+    return value!==undefined ? value : defaultValue;
+}
+
 module.exports = {
     MAX_TEXT, invalid, parseString, parseOptionalString, parseInteger, parseBoolean, parseDate,
-    parseEmail, parsePassword, parseIdList, requireChanges
+    parseEmail, parsePassword, parseIdList, requireChanges, valueOr
 }

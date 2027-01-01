@@ -20,7 +20,8 @@ app.use((req, res, next) => {
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 app.use("/api/auth", require("./routes/auth"))
 app.use("/api/providers", require("./routes/provider"))
-// app.use("/api/offerings", require("./routes/offering"))
+app.use("/api/offerings", require("./routes/offering"))
+
 app.use("/api/offerings", require("./routes/offering-time-slot"))
 app.use("/api/time-slots", require("./routes/time-slot"))
 app.use("/api/reservations", require("./routes/reservation"))

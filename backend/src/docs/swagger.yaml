@@ -239,6 +239,63 @@ paths:
       summary: Lister les besoins logistiques
       responses:
         '200': { $ref: '#/components/responses/Needs' }
+  /offerings:
+    get:
+      tags: [Services]
+      summary: Lister les services
+      description: Services publics et actifs pour un visiteur. Un prestataire voit aussi tous les siens, un organisateur voit tout.
+      security: [{}, { session: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Offerings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Services]
+      summary: Créer un service (prestataire)
+      description: Par défaut, le service n'est ni public ni actif.
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfferingInput' }
+            example: { type: guestBook, name: Mon livre d'or, description: Laissez-nous un mot }
+      responses:
+        '201': { $ref: '#/components/responses/Offering' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /offerings/{id}:
+    get:
+      tags: [Services]
+      summary: Afficher un service
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Offering' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Services]
+      summary: Modifier, activer ou désactiver un service
+      description: Accessible au prestataire concerné et aux organisateurs. Les champs absents ne changent pas, et le type n'est pas modifiable.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Id du service, schema: { type: integer, minimum: 1 }, example: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfferingPatch' }
+            example: { isActive: false }
+      responses:
+        '200': { $ref: '#/components/responses/Offering' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /offerings/{id}/time-slots:
     get:
       tags: [Créneaux]
@@ -411,6 +468,26 @@ components:
               error: { type: integer, example: 0 }
               status: { type: integer, example: 200, description: Même valeur que le code HTTP }
               data: { type: object, properties: { location: { $ref: '#/components/schemas/Location' } } }
+    Offering:
+      description: Le service
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { offering: { $ref: '#/components/schemas/Offering' } } }
+    Offerings:
+      description: Les services
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: integer, example: 0 }
+              status: { type: integer, example: 200, description: Même valeur que le code HTTP }
+              data: { type: object, properties: { offerings: { type: array, items: { $ref: '#/components/schemas/Offering' } } } }
     TimeSlot:
       description: Le créneau
       content:
@@ -589,6 +666,35 @@ components:
       properties:
         id: { type: integer }
         name: { type: string }
+    Offering:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer, description: Id du prestataire }
+        type: { type: string, enum: [timeSlot, guestBook, physicalVisitsCount] }
+        name: { type: string }
+        image: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        isPublic: { type: boolean }
+        isActive: { type: boolean }
+    OfferingInput:
+      type: object
+      required: [type, name]
+      properties:
+        type: { type: string, enum: [timeSlot, guestBook, physicalVisitsCount] }
+        name: { type: string, maxLength: 100 }
+        image: { type: string, nullable: true, maxLength: 255 }
+        description: { type: string, nullable: true }
+        isPublic: { type: boolean, default: false }
+        isActive: { type: boolean, default: false }
+    OfferingPatch:
+      type: object
+      properties:
+        name: { type: string, maxLength: 100 }
+        image: { type: string, nullable: true, maxLength: 255 }
+        description: { type: string, nullable: true }
+        isPublic: { type: boolean }
+        isActive: { type: boolean }
     TimeSlot:
       type: object
       properties:
