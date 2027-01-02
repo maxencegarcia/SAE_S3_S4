@@ -9,6 +9,7 @@ import CartView from "../views/ticketing/CartView.vue";
 import LoginView from "../views/auth/LoginView.vue";
 import RegisterView from "../views/auth/RegisterView.vue";
 import AccountUser from "../views/auth/AccountUser.vue";
+import ProviderEditPhysicalVisitView from "../views/public/PublicEditPhysicalVisitView.vue";
 
 export default [
     {
@@ -20,6 +21,7 @@ export default [
             { path: 'prestataires', component: PublicProvidersView },
             { path: 'prestataires/:id', component: PublicProviderView },
             { path: 'services/:offeringId', name: 'offering', component: PublicOfferingView, props: route => ({ offeringId: Number(route.params.offeringId) }) },
+            { path : 'services/:offeringId/visites-physiques/:physicalVisitId/modifier', component: ProviderEditPhysicalVisitView},
             { path: 'demande-participation', component: PublicParticipationRequestView },
 
             { path: 'billetterie', component: TicketingView },

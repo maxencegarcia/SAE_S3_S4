@@ -8,7 +8,9 @@
     "delete": "Delete",
     "send": "Send",
     "price": "€{amount}",
-    "invalidDate": "Invalid date"
+    "invalidDate": "Invalid date",
+    "edit": "Edit",
+    "save": "Save"
   },
   "nav": {
     "language": "Language",
@@ -67,7 +69,9 @@
     "count": "Number of visitors",
     "empty": "No visits recorded.",
     "date": "Date",
-    "visitors": "Visitors"
+    "visitors": "Visitors",
+    "editTitle": "Edit visit count",
+    "updated": "Visit count updated"
   },
   "timeSlots": {
     "start": "Start",

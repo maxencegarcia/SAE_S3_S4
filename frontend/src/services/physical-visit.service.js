@@ -1,30 +1,16 @@
 import LocalSource from "./Localsource/Localsource.physical-visit.service.js";
 import { t } from '../i18n/index.js'
 
-async function getPhysicalVisitsCountFromLocalSource(offeringId) {
-    return LocalSource.getPhysicalVisitsCount(offeringId)
+async function getPhysicalVisitByIdFromLocalSource(offeringId, physicalVisitId) {
+    return LocalSource.getPhysicalVisitById(offeringId, physicalVisitId)
 }
 
-async function getPhysicalVisitsCount(offeringId) {
+async function getPhysicalVisitById(offeringId, physicalVisitId) {
     let response = null
     try {
-        response = await getPhysicalVisitsCountFromLocalSource(offeringId)
+        response = await getPhysicalVisitByIdFromLocalSource(offeringId, physicalVisitId)
     } catch (err) {
         response = { error: 1, status: 500, data: t('errors.visitsFailed') }
-    }
-    return response
-}
-
-async function createPhysicalVisitFromLocalSource(offeringId, number) {
-    return LocalSource.createPhysicalVisit(offeringId, number)
-}
-
-async function createPhysicalVisit(offeringId, number) {
-    let response = null
-    try {
-        response = await createPhysicalVisitFromLocalSource(offeringId, number)
-    } catch (err) {
-        response = { error: 1, status: 500, data: t('errors.createVisitFailed') }
     }
     return response
 }
@@ -43,9 +29,53 @@ async function getPhysicalVisits(offeringId) {
     return response
 }
 
+async function createPhysicalVisitFromLocalSource(offeringId, { number, visitedAt }) {
+    return LocalSource.createPhysicalVisit(offeringId, { number, visitedAt })
+}
+
+async function createPhysicalVisit(offeringId, { number, visitedAt }) {
+    let response = null
+    try {
+        response = await createPhysicalVisitFromLocalSource(offeringId, { number, visitedAt })
+    } catch (err) {
+        response = { error: 1, status: 500, data: t('errors.createVisitFailed') }
+    }
+    return response
+}
+
+async function editPhysicalVisitFromLocalSource(offeringId, physicalVisitId, { number, visitedAt }) {
+    return LocalSource.editPhysicalVisit(offeringId, physicalVisitId, { number, visitedAt })
+}
+
+async function editPhysicalVisit(offeringId, physicalVisitId, { number, visitedAt }) {
+    let response = null
+    try {
+        response = await editPhysicalVisitFromLocalSource(offeringId, physicalVisitId, { number, visitedAt })
+    } catch (err) {
+        response = { error: 1, status: 500, data: t('errors.updateVisitFailed') }
+    }
+    return response
+}
+
+async function deletePhysicalVisitFromLocalSource(offeringId, physicalVisitId) {
+    return LocalSource.deletePhysicalVisit(offeringId, physicalVisitId)
+}
+
+async function deletePhysicalVisit(offeringId, physicalVisitId) {
+    let response = null
+    try {
+        response = await deletePhysicalVisitFromLocalSource(offeringId, physicalVisitId)
+    } catch (err) {
+        response = { error: 1, status: 500, data: t('errors.deleteVisitFailed') }
+    }
+    return response
+}
+
 export default {
-    getPhysicalVisitsCount,
+    getPhysicalVisitById,
+    getPhysicalVisits,
     createPhysicalVisit,
-    getPhysicalVisits
+    editPhysicalVisit,
+    deletePhysicalVisit
 }
 

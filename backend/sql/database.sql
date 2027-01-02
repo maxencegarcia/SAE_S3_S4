@@ -186,7 +186,8 @@ INSERT INTO offerings (id, provider_id, type, name, image, description, is_publi
     (2, 7, 'timeSlot',            'Battle d''aura',     'BattleAura.png',  'Affrontez-vous dans une battle d’aura où le style, le charisme et la présence feront toute la différence. Qui dominera la scène et repartira avec le plus d’aura ?', TRUE, TRUE),
     (3, 7, 'timeSlot',            'Game award',         'GA.jpg',          'Présentez et défendez vos jeux préférés lors d’une cérémonie inspirée des Game Awards. Découvrez les nominations, débattez des meilleurs jeux et élisez les grands gagnants !', TRUE, TRUE),
     (4, 3, 'physicalVisitsCount', 'Comptage du stand',  NULL,              NULL, FALSE, TRUE),
-    (5, 3, 'guestBook',           'Livre d''or',        NULL,              'Laissez-nous un mot et une note !', TRUE, TRUE);
+    (5, 3, 'guestBook',           'Livre d''or',        NULL,              'Laissez-nous un mot et une note !', TRUE, TRUE),
+    (6, 7, 'physicalVisitsCount', 'Affluence du stand', NULL, 'Le nombre de visiteurs passés à notre stand', TRUE, TRUE);
 
 INSERT INTO needs (id, name) VALUES
     (1, 'Vente'),
@@ -211,7 +212,9 @@ INSERT INTO physical_visits (id, offering_id, visited_at, number) VALUES
     (3, 4, '2026-12-12 11:40:00', 6),
     (4, 4, '2026-12-12 13:20:00', 8),
     (5, 4, '2026-12-12 14:10:00', 5),
-    (6, 4, '2026-12-12 16:30:00', 3);
+    (6, 4, '2026-12-12 16:30:00', 3),
+    (7, 6, '2026-12-12 09:30:00', 7),
+    (8, 6, '2026-12-12 13:45:00', 12);
 
 INSERT INTO time_slots (id, offering_id, start_at, end_at, capacity) VALUES
     (1, 1, '2026-12-12 09:00:00', '2026-12-12 09:30:00', 2),

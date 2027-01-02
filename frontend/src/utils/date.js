@@ -49,3 +49,12 @@ export function formatDateTime(date) {
     return `${formatDate(date)} ${formatTime(date)}`;
 }
 
+export function isIsoDate(value) {
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime()) && date.toISOString() === value;
+}
+
+export function toDateTimeInput(date) {
+    const d = new Date(date);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

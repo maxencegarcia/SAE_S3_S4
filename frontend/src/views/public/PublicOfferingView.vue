@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useOfferingStore } from '../../store/offering.store.js'
 import { offeringType } from '../../constants/data-constants.js'
-import PhysicalVisitsView from '../../components/offerings/PhysicalVisits.vue'
+import PhysicalVisitsView from '../../components/offerings/physical-visits/OfferingPhysicalVisits.vue'
 import CommentsView from "../../components/offerings/comments/OfferingComments.vue";
 import TimeSlotsView from "../../components/offerings/TimeSlots.vue";
 

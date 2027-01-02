@@ -6,5 +6,7 @@ export const physicalVisits = [
     {id: 4, offeringId: 4, visitedAt: '2026-12-12T13:20:00.000Z', number: 8},
     {id: 5, offeringId: 4, visitedAt: '2026-12-12T14:10:00.000Z', number: 5},
     {id: 6, offeringId: 4, visitedAt: '2026-12-12T16:30:00.000Z', number: 3},
+    {id: 7, offeringId: 6, visitedAt: '2026-12-12T09:30:00.000Z', number: 7},
+    {id: 8, offeringId: 6, visitedAt: '2026-12-12T13:45:00.000Z', number: 12}
 ]
 
